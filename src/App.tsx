@@ -225,6 +225,11 @@ export default function App() {
   const confettiFrameRef = useRef<number | null>(null);
   const spinFrameRef = useRef<number | null>(null);
   const pressedKeysRef = useRef<Set<string>>(new Set());
+  const recentSecretTimesRef = useRef<{ KeyF: number; KeyJ: number; KeyB: number }>({
+    KeyF: 0,
+    KeyJ: 0,
+    KeyB: 0,
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -685,8 +690,26 @@ export default function App() {
     setRigModalOpen(true);
   }, [entryKeys, isSpinning, weightsMap]);
 
-  // Ctrl+Enter to spin + F+J+B secret trigger
+  // Ctrl+Enter to spin + responsive F+J+B secret trigger
   useEffect(() => {
+    const SECRET_CHORD_WINDOW_MS = 650;
+
+    const resolveSecretKey = (e: KeyboardEvent): 'KeyF' | 'KeyJ' | 'KeyB' | null => {
+      const code = e.code;
+      const keyLower = e.key ? e.key.toLowerCase() : '';
+      if (code === 'KeyF' || keyLower === 'f') return 'KeyF';
+      if (code === 'KeyJ' || keyLower === 'j') return 'KeyJ';
+      if (code === 'KeyB' || keyLower === 'b') return 'KeyB';
+      return null;
+    };
+
+    const resetSecretKeys = () => {
+      pressedKeysRef.current.clear();
+      recentSecretTimesRef.current.KeyF = 0;
+      recentSecretTimesRef.current.KeyJ = 0;
+      recentSecretTimesRef.current.KeyB = 0;
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.key === 'Enter') {
         e.preventDefault();
@@ -708,36 +731,47 @@ export default function App() {
         return;
       }
 
-      if (isTyping) return;
-      const k = e.key?.toLowerCase();
-      if (!k) return;
+      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
 
-      pressedKeysRef.current.add(k);
-      if (
-        pressedKeysRef.current.has('f') &&
-        pressedKeysRef.current.has('j') &&
-        pressedKeysRef.current.has('b')
-      ) {
+      const secretKey = resolveSecretKey(e);
+      if (!secretKey) return;
+
+      pressedKeysRef.current.add(secretKey);
+      const now = performance.now();
+      recentSecretTimesRef.current[secretKey] = now;
+
+      const allHeld =
+        pressedKeysRef.current.has('KeyF') &&
+        pressedKeysRef.current.has('KeyJ') &&
+        pressedKeysRef.current.has('KeyB');
+      const times = recentSecretTimesRef.current;
+      const allWithinWindow =
+        now - times.KeyF <= SECRET_CHORD_WINDOW_MS &&
+        now - times.KeyJ <= SECRET_CHORD_WINDOW_MS &&
+        now - times.KeyB <= SECRET_CHORD_WINDOW_MS;
+
+      if (allHeld || allWithinWindow) {
         e.preventDefault();
-        pressedKeysRef.current.clear();
+        resetSecretKeys();
         openRigModal();
       }
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key) pressedKeysRef.current.delete(e.key.toLowerCase());
+      const secretKey = resolveSecretKey(e);
+      if (secretKey) pressedKeysRef.current.delete(secretKey);
     };
 
     const onBlur = () => {
-      pressedKeysRef.current.clear();
+      resetSecretKeys();
     };
 
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
+    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('keyup', onKeyUp, true);
     window.addEventListener('blur', onBlur);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('blur', onBlur);
     };
   }, [handleCloseWinnerModal, handleSpin, openRigModal, rigModalOpen, winnerModal]);

@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wheel of Names — Spin Wheel Offline</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-stage: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 100%);
+      --bg-topbar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-input: #ffffff;
+      --bg-action: #4b5169;
+      --bg-action-hover: #5b627d;
+      --border-color: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-text: #ffffff;
+      --danger: #e11d48;
+      --danger-hover: #be123c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --tab-underline: #0f172a;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.25);
+      --wheel-shadow: 0 18px 46px -8px rgba(15, 23, 42, 0.28);
+      --modal-backdrop: rgba(15, 23, 42, 0.58);
+    }
+
+    html.dark {
+      --bg-page: #14161b;
+      --bg-stage:
+        radial-gradient(circle at 22% 24%, rgba(62, 86, 118, 0.55) 0%, transparent 55%),
+        radial-gradient(circle at 60% 78%, rgba(64, 52, 74, 0.42) 0%, transparent 58%),
+        linear-gradient(135deg, #252f3f 0%, #1b202b 48%, #141519 100%);
+      --bg-topbar: #1c1c1e;
+      --bg-surface: #1e1e21;
+      --bg-subtle: #27272c;
+      --bg-input: #141416;
+      --bg-action: #4b5169;
+      --bg-action-hover: #5c637e;
+      --border-color: #34343a;
+      --border-strong: #4d4d56;
+      --text-primary: #f4f4f5;
+      --text-secondary: #d4d4d8;
+      --text-muted: #9ca3af;
+      --accent: #4b5169;
+      --accent-hover: #5c637e;
+      --accent-text: #ffffff;
+      --danger: #e11d48;
+      --danger-hover: #be123c;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --tab-underline: #f4f4f5;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 52px -12px rgba(0, 0, 0, 0.72);
+      --wheel-shadow: 0 16px 48px rgba(0, 0, 0, 0.52);
+      --modal-backdrop: rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-stage);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-stage);
+    }
+
+    /* Top Bar matching Wheel of Names dark header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 52px;
+      padding: 0 18px;
+      background-color: var(--bg-topbar);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 6px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .nav-btn:focus-visible,
+    .btn:focus-visible,
+    .tab-btn:focus-visible,
+    .spin-hub:focus-visible {
+      outline: 2px solid #68ace5;
+      outline-offset: 2px;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    /* Main 2-column workspace */
+    .main-grid {
+      flex: 1;
+      width: 100%;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    /* Wheel Stage */
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 88px);
+      padding: 8px 16px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(78vh, 100%, 620px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      cursor: pointer;
+      display: block;
+      box-shadow: var(--wheel-shadow);
+    }
+
+    #wheelCanvas.spinning {
+      cursor: default;
+    }
+
+    /* Pure white center hub matching screenshot */
+    .spin-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 19%;
+      height: 19%;
+      min-width: 64px;
+      min-height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 5;
+    }
+
+    .spin-hub:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .spin-hub:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .spin-hub:disabled {
+      cursor: default;
+    }
+
+    /* Faceted 3D blue pointer at 3 o'clock */
+    .wheel-pointer {
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      width: 48px;
+      height: 44px;
+      transform: translateY(-50%) rotate(0deg);
+      transform-origin: 85% 50%;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+      transition: transform 0.07s ease-out;
+    }
+
+    .wheel-pointer.flick {
+      transform: translateY(-50%) rotate(-15deg);
+    }
+
+    /* Right Control Panel matching Wheel of Names */
+    .control-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 88px);
+      min-height: 480px;
+      overflow: hidden;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--tab-underline);
+    }
+
+    .tab-count {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .panel-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      min-height: 0;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 12px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-action {
+      border: none;
+      background-color: var(--bg-action);
+      color: #ffffff;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      background-color: var(--bg-action-hover);
+    }
+
+    .btn:hover:not(.btn-action):not(.btn-danger):not(:disabled) {
+      background-color: var(--border-color);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger-hover);
+    }
+
+    .entries-counter {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .entries-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 220px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .entries-textarea:focus {
+      border-color: #68ace5;
+    }
+
+    .entries-textarea:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Results list */
+    .results-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+    }
+
+    .result-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .result-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .result-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-backdrop);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-card.wide {
+      max-width: 540px;
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .winner-banner {
+      padding: 28px 24px 22px;
+      text-align: center;
+    }
+
+    .winner-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .winner-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 100%;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .winner-color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .winner-name {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: var(--bg-subtle);
+    }
+
+    /* Secret Rigging Modal */
+    .rig-body {
+      padding: 14px 20px;
+      max-height: 54vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rig-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+    }
+
+    .rig-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rig-index {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .rig-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rig-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rig-input {
+      width: 92px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      outline: none;
+    }
+
+    .rig-input:focus {
+      border-color: #68ace5;
+    }
+
+    .rig-percent-sign {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .rig-summary {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .rig-total-value {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rig-status-ok {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .rig-status-warn {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .rig-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rig-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 18px;
+      }
+
+      .wheel-stage {
+        min-height: auto;
+        padding: 6px 4px;
+      }
+
+      .wheel-wrapper {
+        width: min(88vw, 440px);
+      }
+
+      .control-panel {
+        height: 440px;
+        min-height: 380px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#2c2c31"/>
+          <path d="M16 16 L16 3 A13 13 0 0 1 29 16 Z" fill="#68ace5"/>
+          <path d="M16 16 L29 16 A13 13 0 0 1 16 29 Z" fill="#b47fce"/>
+          <path d="M16 16 L16 29 A13 13 0 0 1 3 16 Z" fill="#f0dd78"/>
+          <path d="M16 16 L3 16 A13 13 0 0 1 16 3 Z" fill="#88d6ab"/>
+          <circle cx="16" cy="16" r="3.2" fill="#ffffff"/>
+        </svg>
+        <span>Wheel of Names</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="soundToggleBtn" class="nav-btn" aria-label="Toggle suara">
+          <span id="soundIconWrap"></span>
+          <span id="soundLabel">Suara</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="nav-btn" aria-label="Ganti tema terang atau gelap">
+          <span id="themeIconWrap"></span>
+          <span id="themeLabel">Tema</span>
+        </button>
+        <button type="button" id="fullscreenBtn" class="nav-btn" aria-label="Layar penuh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <span>Layar Penuh</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="wheel-stage" aria-label="Area Roda Undian">
+        <div class="wheel-wrapper">
+          <canvas id="wheelCanvas" aria-label="Roda undian nama peserta"></canvas>
+          <button type="button" id="spinBtn" class="spin-hub" aria-label="Putar roda"></button>
+          <svg id="wheelPointer" class="wheel-pointer" viewBox="0 0 48 44" aria-hidden="true">
+            <polygon points="2,22 45,4 45,22" fill="#8bc7f5"/>
+            <polygon points="2,22 45,22 45,40" fill="#4383bd"/>
+            <polyline points="2,22 45,4 45,40 2,22" fill="none" stroke="#1e293b" stroke-width="1" stroke-linejoin="round" opacity="0.45"/>
+          </svg>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="Panel Kontrol Peserta">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" id="tabEntriesBtn" aria-selected="true" data-tab="entries">
+            <span>Entri</span>
+            <span class="tab-count" id="tabEntriesCount">(0)</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tabResultsBtn" aria-selected="false" data-tab="results">
+            <span>Hasil</span>
+            <span class="tab-count" id="tabResultsCount">(0)</span>
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <div id="paneEntries" class="tab-pane active" role="tabpanel" aria-labelledby="tabEntriesBtn">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <button type="button" id="shuffleBtn" class="btn btn-action">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                    <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                    <line x1="4" y1="4" x2="9" y2="9"/>
+                  </svg>
+                  <span>Acak</span>
+                </button>
+                <button type="button" id="sortBtn" class="btn btn-action">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h4"/><path d="M11 8h7"/><path d="M11 12h10"/>
+                  </svg>
+                  <span>Urutkan</span>
+                </button>
+              </div>
+              <span id="entriesCounter" class="entries-counter">0 peserta</span>
+            </div>
+
+            <textarea
+              id="entriesTextarea"
+              class="entries-textarea"
+              placeholder="Masukkan satu nama per baris..."
+              spellcheck="false"
+              aria-label="Daftar nama peserta"
+            ></textarea>
+          </div>
+
+          <div id="paneResults" class="tab-pane" role="tabpanel" aria-labelledby="tabResultsBtn">
+            <div class="toolbar">
+              <span class="entries-counter" id="resultsSummary">Belum ada pemenang</span>
+              <button type="button" id="clearResultsBtn" class="btn btn-action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                <span>Hapus Riwayat</span>
+              </button>
+            </div>
+            <div id="resultsList" class="results-list"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winnerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="winnerModalTitle" class="modal-title">Kita punya pemenang!</h2>
+      </div>
+      <div class="winner-banner">
+        <div class="winner-kicker">Selamat kepada</div>
+        <div class="winner-display">
+          <span id="winnerColorDot" class="winner-color-dot"></span>
+          <p id="winnerNameText" class="winner-name"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="closeWinnerBtn" class="btn">Close</button>
+        <button type="button" id="removeWinnerBtn" class="btn btn-danger">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret Rigging Modal -->
+  <div id="rigModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rigModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="rigModalTitle" class="modal-title">Pengaturan Probabilitas Tersembunyi</h2>
+      </div>
+      <div id="rigRowsContainer" class="rig-body"></div>
+      <div class="rig-summary">
+        <div>
+          Total Persentase: <span id="rigTotalValue" class="rig-total-value">0%</span>
+        </div>
+        <div id="rigStatusText" class="rig-status-ok"></div>
+      </div>
+      <div class="rig-footer">
+        <button type="button" id="rigResetBtn" class="btn">Reset Sama Rata</button>
+        <div class="rig-footer-right">
+          <button type="button" id="rigCloseBtn" class="btn">Tutup</button>
+          <button type="button" id="rigSaveBtn" class="btn btn-action">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Exact 4-color pastel Wheel of Names palette from screenshot
+      const PALETTE = ['#68ace5', '#88d6ab', '#f0dd78', '#b47fce'];
+      const STORAGE_KEYS = {
+        ENTRIES: 'wn_offline_entries_v2',
+        RESULTS: 'wn_offline_results_v2',
+        WEIGHTS: 'wn_offline_weights_v2',
+        THEME: 'wn_offline_theme_v2',
+        SOUND: 'wn_offline_sound_v2'
+      };
+      const DEFAULT_ENTRIES = ['BAMBANG', 'RIEFKA', 'FATMA', 'TIKA', 'ANDI', 'BUDI', 'CITRA', 'DEWI'];
+      const SPIN_DURATION_MS = 5000;
+
+      const wheelCanvas = document.getElementById('wheelCanvas');
+      const ctx = wheelCanvas.getContext('2d');
+      const spinBtn = document.getElementById('spinBtn');
+      const wheelPointer = document.getElementById('wheelPointer');
+      const entriesTextarea = document.getElementById('entriesTextarea');
+      const entriesCounter = document.getElementById('entriesCounter');
+      const tabEntriesCount = document.getElementById('tabEntriesCount');
+      const tabResultsCount = document.getElementById('tabResultsCount');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const sortBtn = document.getElementById('sortBtn');
+      const clearResultsBtn = document.getElementById('clearResultsBtn');
+      const resultsList = document.getElementById('resultsList');
+      const resultsSummary = document.getElementById('resultsSummary');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanes = document.querySelectorAll('.tab-pane');
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIconWrap = document.getElementById('soundIconWrap');
+      const soundLabel = document.getElementById('soundLabel');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIconWrap = document.getElementById('themeIconWrap');
+      const themeLabel = document.getElementById('themeLabel');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      const winnerModal = document.getElementById('winnerModal');
+      const winnerColorDot = document.getElementById('winnerColorDot');
+      const winnerNameText = document.getElementById('winnerNameText');
+      const closeWinnerBtn = document.getElementById('closeWinnerBtn');
+      const removeWinnerBtn = document.getElementById('removeWinnerBtn');
+
+      const rigModal = document.getElementById('rigModal');
+      const rigRowsContainer = document.getElementById('rigRowsContainer');
+      const rigTotalValue = document.getElementById('rigTotalValue');
+      const rigStatusText = document.getElementById('rigStatusText');
+      const rigResetBtn = document.getElementById('rigResetBtn');
+      const rigCloseBtn = document.getElementById('rigCloseBtn');
+      const rigSaveBtn = document.getElementById('rigSaveBtn');
+
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+
+      let entries = [];
+      let results = [];
+      let weightsMap = {};
+      let draftWeightsMap = {};
+      let currentRotation = -Math.PI * 0.62;
+      let isSpinning = false;
+      let showIdlePrompt = true;
+      let soundEnabled = true;
+      let darkMode = true;
+      let lastWinner = null;
+      let audioCtx = null;
+      let flickTimeout = null;
+      let confettiFrame = null;
+      let confettiParticles = [];
+      const pressedKeys = new Set();
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Ignore quota errors
+        }
+      }
+
+      function getOccurrenceKeys(list) {
+        const counts = {};
+        return list.map(function (name) {
+          const idx = counts[name] || 0;
+          counts[name] = idx + 1;
+          return name + '#' + idx;
+        });
+      }
+
+      function parseEntriesFromText(text) {
+        return text
+          .split(/\r?\n/)
+          .map(function (line) { return line.trim(); })
+          .filter(function (line) { return line.length > 0; });
+      }
+
+      function buildEqualWeights(keys) {
+        const map = {};
+        const n = keys.length;
+        if (n === 0) return map;
+        const base = Math.floor((100 / n) * 100) / 100;
+        let running = 0;
+        for (let i = 0; i < n; i++) {
+          if (i === n - 1) {
+            map[keys[i]] = Number(Math.max(0, 100 - running).toFixed(2));
+          } else {
+            map[keys[i]] = base;
+            running += base;
+          }
+        }
+        return map;
+      }
+
+      function isUniformWeights(map, keys) {
+        if (keys.length <= 1) return true;
+        const vals = keys.map(function (k) { return Number(map[k]); });
+        if (vals.some(function (v) { return !Number.isFinite(v); })) return true;
+        const first = vals[0];
+        return vals.every(function (v) { return Math.abs(v - first) <= 0.15; });
+      }
+
+      function syncWeightsWithEntries(list) {
+        const keys = getOccurrenceKeys(list);
+        if (keys.length === 0) {
+          weightsMap = {};
+          saveJSON(STORAGE_KEYS.WEIGHTS, weightsMap);
+          return;
+        }
+        const existingKeys = Object.keys(weightsMap);
+        const hadCustom = existingKeys.length > 0 && !isUniformWeights(weightsMap, existingKeys);
+        if (!hadCustom) {
+          weightsMap = buildEqualWeights(keys);
+        } else {
+          const nextMap = {};
+          keys.forEach(function (k) {
+            const val = Number(weightsMap[k]);
+            nextMap[k] = Number.isFinite(val) && val >= 0 ? Math.min(100, val) : 0;
+          });
+          weightsMap = nextMap;
+        }
+        saveJSON(STORAGE_KEYS.WEIGHTS, weightsMap);
+      }
+
+      function getSliceColor(index, total) {
+        if (total > 1 && total % PALETTE.length === 1 && index === total - 1) {
+          return PALETTE[1];
+        }
+        return PALETTE[index % PALETTE.length];
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', darkMode);
+        if (darkMode) {
+          themeLabel.textContent = 'Mode Terang';
+          themeIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+        } else {
+          themeLabel.textContent = 'Mode Gelap';
+          themeIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        }
+      }
+
+      function applySoundUI() {
+        if (soundEnabled) {
+          soundLabel.textContent = 'Suara Aktif';
+          soundIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+        } else {
+          soundLabel.textContent = 'Suara Mati';
+          soundIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+        }
+      }
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTickSound() {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(860, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.025);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      function playWinSound() {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (freq, idx) {
+          const start = now + idx * 0.09;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.58);
+        });
+
+        const bufferSize = Math.floor(ac.sampleRate * 1.4);
+        const noiseBuffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.65;
+        }
+
+        for (let burst = 0; burst < 10; burst++) {
+          const burstStart = now + 0.12 + burst * 0.11 + Math.random() * 0.04;
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1300 + Math.random() * 900;
+          filter.Q.value = 1.4;
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.001, burstStart);
+          gain.gain.linearRampToValueAtTime(0.09, burstStart + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, burstStart + 0.16);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start(burstStart);
+          src.stop(burstStart + 0.18);
+        }
+      }
+
+      // Curved arc text matching Wheel of Names idle overlay
+      function drawCurvedText(text, cx, cy, arcRadius, centerAngle, isBottom) {
+        const fontSize = Math.max(18, Math.round(arcRadius * 0.165));
+        ctx.save();
+        ctx.font = '700 ' + fontSize + 'px "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 1;
+
+        const chars = text.split('');
+        const widths = chars.map(function (c) { return ctx.measureText(c).width + 1.2; });
+        const totalWidth = widths.reduce(function (a, b) { return a + b; }, 0);
+        const totalAngle = totalWidth / arcRadius;
+
+        let cursorAngle = isBottom
+          ? centerAngle + totalAngle / 2
+          : centerAngle - totalAngle / 2;
+
+        for (let i = 0; i < chars.length; i++) {
+          const charAngle = widths[i] / arcRadius;
+          const angle = isBottom
+            ? cursorAngle - charAngle / 2
+            : cursorAngle + charAngle / 2;
+
+          ctx.save();
+          ctx.translate(cx + Math.cos(angle) * arcRadius, cy + Math.sin(angle) * arcRadius);
+          ctx.rotate(isBottom ? angle - Math.PI / 2 : angle + Math.PI / 2);
+          ctx.fillText(chars[i], 0, 0);
+          ctx.restore();
+
+          cursorAngle += isBottom ? -charAngle : charAngle;
+        }
+        ctx.restore();
+      }
+
+      function resizeWheelCanvas() {
+        const rect = wheelCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (wheelCanvas.width !== targetW || wheelCanvas.height !== targetH) {
+          wheelCanvas.width = targetW;
+          wheelCanvas.height = targetH;
+        }
+        drawWheel();
+      }
+
+      function drawWheel() {
+        const dpr = window.devicePixelRatio || 1;
+        const width = wheelCanvas.width / dpr;
+        const height = wheelCanvas.height / dpr;
+        if (!width || !height) return;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = Math.min(cx, cy) - 2;
+        const n = entries.length;
+
+        if (n === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = darkMode ? '#27272c' : '#cbd5e1';
+          ctx.fill();
+
+          ctx.fillStyle = darkMode ? '#d4d4d8' : '#334155';
+          ctx.font = '600 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Tambahkan nama peserta di panel kanan', cx, cy - radius * 0.36);
+          ctx.restore();
+          return;
+        }
+
+        const sliceAngle = (Math.PI * 2) / n;
+        const hubRadius = Math.max(32, radius * 0.19);
+        const maxTextWidth = Math.max(44, radius - hubRadius - 24);
+        const chordHeight = 2 * (radius * 0.72) * Math.sin(sliceAngle / 2);
+        const fontSize = Math.max(11, Math.min(26, Math.floor(chordHeight * 0.56), n <= 12 ? 23 : 18));
+
+        for (let i = 0; i < n; i++) {
+          const startAngle = currentRotation + i * sliceAngle;
+          const endAngle = startAngle + sliceAngle;
+          const fill = getSliceColor(i, n);
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = fill;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startAngle + sliceAngle / 2);
+          ctx.fillStyle = '#111111';
+          ctx.font = '500 ' + fontSize + 'px "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+
+          let label = entries[i];
+          if (ctx.measureText(label).width > maxTextWidth) {
+            while (label.length > 1 && ctx.measureText(label + '…').width > maxTextWidth) {
+              label = label.slice(0, -1);
+            }
+            label = label + '…';
+          }
+          ctx.fillText(label, radius - 16, 0);
+          ctx.restore();
+        }
+
+        if (showIdlePrompt && !isSpinning) {
+          drawCurvedText('Klik untuk memutar', cx, cy, radius * 0.57, -Math.PI / 2, false);
+          drawCurvedText('atau tekan ctrl+enter', cx, cy, radius * 0.58, Math.PI / 2, true);
+        }
+
+        ctx.restore();
+      }
+
+      function getCurrentSliceIndex(rotation, total) {
+        if (total <= 0) return -1;
+        const twoPi = Math.PI * 2;
+        const sliceAngle = twoPi / total;
+        const pointerRelative = (((-rotation) % twoPi) + twoPi) % twoPi;
+        return Math.floor(pointerRelative / sliceAngle) % total;
+      }
+
+      function triggerPointerFlick() {
+        wheelPointer.classList.add('flick');
+        if (flickTimeout) clearTimeout(flickTimeout);
+        flickTimeout = setTimeout(function () {
+          wheelPointer.classList.remove('flick');
+        }, 70);
+      }
+
+      function pickWeightedWinnerIndex() {
+        const n = entries.length;
+        if (n <= 1) return 0;
+
+        const keys = getOccurrenceKeys(entries);
+        const weights = keys.map(function (k) {
+          const val = Number(weightsMap[k]);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        });
+
+        const totalWeight = weights.reduce(function (acc, v) { return acc + v; }, 0);
+        if (totalWeight <= 0) {
+          return Math.floor(Math.random() * n);
+        }
+
+        const r = Math.random() * totalWeight;
+        let cumulative = 0;
+        let lastPositiveIdx = 0;
+        for (let i = 0; i < n; i++) {
+          if (weights[i] > 0) lastPositiveIdx = i;
+          cumulative += weights[i];
+          if (r < cumulative) return i;
+        }
+        return lastPositiveIdx;
+      }
+
+      function startSpin() {
+        if (isSpinning || entries.length === 0) return;
+
+        ensureAudioContext();
+        showIdlePrompt = false;
+        isSpinning = true;
+        spinBtn.disabled = true;
+        wheelCanvas.classList.add('spinning');
+        entriesTextarea.disabled = true;
+        shuffleBtn.disabled = true;
+        sortBtn.disabled = true;
+
+        const n = entries.length;
+        const winnerIndex = pickWeightedWinnerIndex();
+        const twoPi = Math.PI * 2;
+        const sliceAngle = twoPi / n;
+
+        const offsetWithinSlice = (0.15 + Math.random() * 0.7) * sliceAngle;
+        const desiredRelative = winnerIndex * sliceAngle + offsetWithinSlice;
+        const baseTarget = (((-desiredRelative) % twoPi) + twoPi) % twoPi;
+
+        const startRotation = currentRotation;
+        const currentMod = ((startRotation % twoPi) + twoPi) % twoPi;
+        const deltaMod = (baseTarget - currentMod + twoPi) % twoPi;
+        const fullSpins = (5 + Math.floor(Math.random() * 4)) * twoPi;
+        const targetRotation = startRotation + fullSpins + deltaMod;
+
+        let lastSliceIndex = getCurrentSliceIndex(startRotation, n);
+        const startTime = performance.now();
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / SPIN_DURATION_MS);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          currentRotation = startRotation + (targetRotation - startRotation) * eased;
+          drawWheel();
+
+          const currentSlice = getCurrentSliceIndex(currentRotation, n);
+          if (currentSlice !== lastSliceIndex) {
+            lastSliceIndex = currentSlice;
+            playTickSound();
+            triggerPointerFlick();
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            currentRotation = targetRotation % twoPi;
+            drawWheel();
+            finishSpin(winnerIndex);
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function finishSpin(winnerIndex) {
+        isSpinning = false;
+        spinBtn.disabled = false;
+        wheelCanvas.classList.remove('spinning');
+        entriesTextarea.disabled = false;
+        shuffleBtn.disabled = false;
+        sortBtn.disabled = false;
+
+        const winnerName = entries[winnerIndex];
+        const winnerColor = getSliceColor(winnerIndex, entries.length);
+        const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        lastWinner = { index: winnerIndex, name: winnerName, color: winnerColor };
+        results.unshift({ name: winnerName, color: winnerColor, time: timeStr });
+        saveJSON(STORAGE_KEYS.RESULTS, results);
+        renderResults();
+
+        playWinSound();
+        openWinnerModal(lastWinner);
+      }
+
+      function openWinnerModal(winner) {
+        winnerColorDot.style.backgroundColor = winner.color;
+        winnerNameText.textContent = winner.name;
+        winnerModal.classList.add('open');
+        startConfetti();
+        closeWinnerBtn.focus();
+      }
+
+      function closeWinnerModal() {
+        winnerModal.classList.remove('open');
+        stopConfetti();
+      }
+
+      function removeCurrentWinner() {
+        if (!lastWinner) return;
+        const idx = lastWinner.index;
+        if (idx >= 0 && idx < entries.length && entries[idx] === lastWinner.name) {
+          entries.splice(idx, 1);
+        } else {
+          const fallbackIdx = entries.indexOf(lastWinner.name);
+          if (fallbackIdx !== -1) entries.splice(fallbackIdx, 1);
+        }
+        applyEntriesList(entries);
+        closeWinnerModal();
+      }
+
+      function startConfetti() {
+        stopConfetti();
+        const dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        confettiParticles = [];
+        for (let i = 0; i < 140; i++) {
+          confettiParticles.push({
+            x: Math.random() * w,
+            y: -20 - Math.random() * h * 0.45,
+            vx: (Math.random() - 0.5) * 4,
+            vy: 2.8 + Math.random() * 4.5,
+            size: 6 + Math.random() * 6,
+            color: PALETTE[i % PALETTE.length],
+            tilt: Math.random() * Math.PI * 2,
+            tiltSpeed: (Math.random() - 0.5) * 0.22
+          });
+        }
+
+        function tickConfetti() {
+          confettiCtx.clearRect(0, 0, w, h);
+          let active = 0;
+          for (let i = 0; i < confettiParticles.length; i++) {
+            const p = confettiParticles[i];
+            p.x += p.vx + Math.sin(p.tilt) * 0.7;
+            p.y += p.vy;
+            p.tilt += p.tiltSpeed;
+
+            if (p.y < h + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.tilt);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+              confettiCtx.restore();
+            }
+          }
+          if (active > 0) {
+            confettiFrame = requestAnimationFrame(tickConfetti);
+          } else {
+            confettiCtx.clearRect(0, 0, w, h);
+            confettiFrame = null;
+          }
+        }
+        confettiFrame = requestAnimationFrame(tickConfetti);
+      }
+
+      function stopConfetti() {
+        if (confettiFrame) {
+          cancelAnimationFrame(confettiFrame);
+          confettiFrame = null;
+        }
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      function updateCounters() {
+        const count = entries.length;
+        entriesCounter.textContent = count + ' peserta';
+        tabEntriesCount.textContent = '(' + count + ')';
+        spinBtn.disabled = count === 0 || isSpinning;
+      }
+
+      function applyEntriesList(nextList) {
+        entries = nextList.slice();
+        entriesTextarea.value = entries.join('\n');
+        saveJSON(STORAGE_KEYS.ENTRIES, entries);
+        syncWeightsWithEntries(entries);
+        updateCounters();
+        drawWheel();
+      }
+
+      function renderResults() {
+        tabResultsCount.textContent = '(' + results.length + ')';
+        resultsSummary.textContent = results.length > 0
+          ? results.length + ' pemenang tercatat'
+          : 'Belum ada pemenang';
+        clearResultsBtn.disabled = results.length === 0;
+
+        if (results.length === 0) {
+          resultsList.innerHTML = '<div class="empty-state">Belum ada riwayat pemenang.<br/>Putar roda untuk memilih pemenang pertama.</div>';
+          return;
+        }
+
+        resultsList.innerHTML = '';
+        results.forEach(function (item, idx) {
+          const row = document.createElement('div');
+          row.className = 'result-item';
+
+          const left = document.createElement('div');
+          left.className = 'result-left';
+
+          const swatch = document.createElement('span');
+          swatch.className = 'result-swatch';
+          swatch.style.backgroundColor = item.color || PALETTE[0];
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'result-name';
+          nameEl.textContent = item.name;
+
+          left.appendChild(swatch);
+          left.appendChild(nameEl);
+
+          const meta = document.createElement('span');
+          meta.className = 'result-meta';
+          meta.textContent = '#' + (results.length - idx) + ' · ' + (item.time || '');
+
+          row.appendChild(left);
+          row.appendChild(meta);
+          resultsList.appendChild(row);
+        });
+      }
+
+      function openRigModal() {
+        if (isSpinning) return;
+        const keys = getOccurrenceKeys(entries);
+        draftWeightsMap = {};
+        keys.forEach(function (k) {
+          const val = Number(weightsMap[k]);
+          draftWeightsMap[k] = Number.isFinite(val) ? val : 0;
+        });
+        renderRigRows();
+        rigModal.classList.add('open');
+      }
+
+      function closeRigModal() {
+        rigModal.classList.remove('open');
+      }
+
+      function updateRigSummary() {
+        const keys = getOccurrenceKeys(entries);
+        let sum = 0;
+        keys.forEach(function (k) {
+          const val = Number(draftWeightsMap[k]);
+          if (Number.isFinite(val) && val > 0) sum += val;
+        });
+        const rounded = Math.round(sum * 100) / 100;
+        rigTotalValue.textContent = rounded + '%';
+
+        if (keys.length === 0) {
+          rigStatusText.className = 'rig-status-warn';
+          rigStatusText.textContent = 'Tidak ada peserta aktif';
+        } else if (Math.abs(rounded - 100) <= 0.05) {
+          rigStatusText.className = 'rig-status-ok';
+          rigStatusText.textContent = 'Total valid (100%)';
+        } else if (rounded === 0) {
+          rigStatusText.className = 'rig-status-warn';
+          rigStatusText.textContent = 'Total 0% — akan dibagi rata otomatis';
+        } else {
+          rigStatusText.className = 'rig-status-warn';
+          rigStatusText.textContent = 'Akan dinormalisasi otomatis ke 100%';
+        }
+      }
+
+      function renderRigRows() {
+        const keys = getOccurrenceKeys(entries);
+        rigRowsContainer.innerHTML = '';
+
+        if (keys.length === 0) {
+          rigRowsContainer.innerHTML = '<div class="empty-state">Daftar peserta masih kosong.</div>';
+          updateRigSummary();
+          return;
+        }
+
+        keys.forEach(function (key, i) {
+          const row = document.createElement('div');
+          row.className = 'rig-row';
+
+          const left = document.createElement('div');
+          left.className = 'rig-name-wrap';
+
+          const idxSpan = document.createElement('span');
+          idxSpan.className = 'rig-index';
+          idxSpan.textContent = (i + 1) + '.';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'rig-name';
+          nameSpan.textContent = entries[i];
+
+          left.appendChild(idxSpan);
+          left.appendChild(nameSpan);
+
+          const right = document.createElement('div');
+          right.className = 'rig-input-group';
+
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '0';
+          input.max = '100';
+          input.step = 'any';
+          input.className = 'rig-input';
+          input.value = draftWeightsMap[key] !== undefined ? draftWeightsMap[key] : 0;
+          input.setAttribute('aria-label', 'Bobot persentase untuk ' + entries[i]);
+
+          input.addEventListener('input', function () {
+            let val = parseFloat(input.value);
+            if (Number.isNaN(val) || val < 0) val = 0;
+            if (val > 100) val = 100;
+            draftWeightsMap[key] = val;
+            updateRigSummary();
+          });
+
+          const pct = document.createElement('span');
+          pct.className = 'rig-percent-sign';
+          pct.textContent = '%';
+
+          right.appendChild(input);
+          right.appendChild(pct);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          rigRowsContainer.appendChild(row);
+        });
+
+        updateRigSummary();
+      }
+
+      wheelCanvas.addEventListener('click', startSpin);
+      spinBtn.addEventListener('click', startSpin);
+
+      entriesTextarea.addEventListener('input', function () {
+        entries = parseEntriesFromText(entriesTextarea.value);
+        saveJSON(STORAGE_KEYS.ENTRIES, entries);
+        syncWeightsWithEntries(entries);
+        updateCounters();
+        drawWheel();
+      });
+
+      shuffleBtn.addEventListener('click', function () {
+        if (isSpinning || entries.length < 2) return;
+        const arr = entries.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        applyEntriesList(arr);
+      });
+
+      sortBtn.addEventListener('click', function () {
+        if (isSpinning || entries.length < 2) return;
+        const arr = entries.slice().sort(function (a, b) {
+          return a.localeCompare(b, 'id', { sensitivity: 'base' });
+        });
+        applyEntriesList(arr);
+      });
+
+      clearResultsBtn.addEventListener('click', function () {
+        results = [];
+        saveJSON(STORAGE_KEYS.RESULTS, results);
+        renderResults();
+      });
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          tabButtons.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          tabPanes.forEach(function (pane) {
+            const isMatch = (target === 'entries' && pane.id === 'paneEntries') ||
+                            (target === 'results' && pane.id === 'paneResults');
+            pane.classList.toggle('active', isMatch);
+          });
+        });
+      });
+
+      soundToggleBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        saveJSON(STORAGE_KEYS.SOUND, soundEnabled);
+        applySoundUI();
+      });
+
+      themeToggleBtn.addEventListener('click', function () {
+        darkMode = !darkMode;
+        saveJSON(STORAGE_KEYS.THEME, darkMode);
+        applyTheme();
+        drawWheel();
+      });
+
+      fullscreenBtn.addEventListener('click', function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      closeWinnerBtn.addEventListener('click', closeWinnerModal);
+      removeWinnerBtn.addEventListener('click', removeCurrentWinner);
+      winnerModal.addEventListener('click', function (e) {
+        if (e.target === winnerModal) closeWinnerModal();
+      });
+
+      rigResetBtn.addEventListener('click', function () {
+        const keys = getOccurrenceKeys(entries);
+        draftWeightsMap = buildEqualWeights(keys);
+        renderRigRows();
+      });
+
+      rigCloseBtn.addEventListener('click', closeRigModal);
+
+      rigSaveBtn.addEventListener('click', function () {
+        const keys = getOccurrenceKeys(entries);
+        const nextWeights = {};
+        keys.forEach(function (k) {
+          const val = Number(draftWeightsMap[k]);
+          nextWeights[k] = Number.isFinite(val) && val >= 0 ? Math.min(100, val) : 0;
+        });
+        weightsMap = nextWeights;
+        saveJSON(STORAGE_KEYS.WEIGHTS, weightsMap);
+        closeRigModal();
+      });
+
+      rigModal.addEventListener('click', function (e) {
+        if (e.target === rigModal) closeRigModal();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault();
+          startSpin();
+          return;
+        }
+
+        const target = e.target;
+        const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+        const isTyping = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || (target && target.isContentEditable);
+
+        if (e.key === 'Escape') {
+          if (rigModal.classList.contains('open')) closeRigModal();
+          if (winnerModal.classList.contains('open')) closeWinnerModal();
+          return;
+        }
+
+        if (isTyping) return;
+
+        const k = e.key ? e.key.toLowerCase() : '';
+        if (!k) return;
+        pressedKeys.add(k);
+
+        if (pressedKeys.has('f') && pressedKeys.has('j') && pressedKeys.has('b')) {
+          e.preventDefault();
+          pressedKeys.clear();
+          openRigModal();
+        }
+      });
+
+      window.addEventListener('keyup', function (e) {
+        if (e.key) pressedKeys.delete(e.key.toLowerCase());
+      });
+
+      window.addEventListener('blur', function () {
+        pressedKeys.clear();
+      });
+
+      window.addEventListener('resize', resizeWheelCanvas);
+
+      function init() {
+        const savedTheme = loadJSON(STORAGE_KEYS.THEME, true);
+        darkMode = savedTheme !== false;
+        applyTheme();
+
+        const savedSound = loadJSON(STORAGE_KEYS.SOUND, true);
+        soundEnabled = savedSound !== false;
+        applySoundUI();
+
+        const savedEntries = loadJSON(STORAGE_KEYS.ENTRIES, null);
+        entries = Array.isArray(savedEntries) ? savedEntries : DEFAULT_ENTRIES.slice();
+        entriesTextarea.value = entries.join('\n');
+
+        const savedWeights = loadJSON(STORAGE_KEYS.WEIGHTS, {});
+        weightsMap = savedWeights && typeof savedWeights === 'object' ? savedWeights : {};
+        syncWeightsWithEntries(entries);
+
+        const savedResults = loadJSON(STORAGE_KEYS.RESULTS, []);
+        results = Array.isArray(savedResults) ? savedResults : [];
+
+        updateCounters();
+        renderResults();
+        resizeWheelCanvas();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

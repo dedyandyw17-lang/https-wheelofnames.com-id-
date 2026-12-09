@@ -1,0 +1,6 @@
+{
+  "name": "Spin Wheel — Wheel of Names",
+  "description": "Aplikasi web Spin Wheel interaktif offline dengan roda nama berwarna cerah, efek suara Web Audio, animasi konfeti, dan penyimpanan lokal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

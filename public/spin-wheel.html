@@ -10,6 +10,8 @@
       --bg-page: #f1f5f9;
       --bg-stage: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 100%);
       --bg-topbar: #ffffff;
+      --bg-brand-box: #f1f5f9;
+      --bg-nav-hover: #f1f5f9;
       --bg-surface: #ffffff;
       --bg-subtle: #f1f5f9;
       --bg-input: #ffffff;
@@ -20,9 +22,6 @@
       --text-primary: #0f172a;
       --text-secondary: #334155;
       --text-muted: #64748b;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --accent-text: #ffffff;
       --danger: #e11d48;
       --danger-hover: #be123c;
       --success: #16a34a;
@@ -40,20 +39,19 @@
         radial-gradient(circle at 22% 24%, rgba(62, 86, 118, 0.55) 0%, transparent 55%),
         radial-gradient(circle at 60% 78%, rgba(64, 52, 74, 0.42) 0%, transparent 58%),
         linear-gradient(135deg, #252f3f 0%, #1b202b 48%, #141519 100%);
-      --bg-topbar: #1c1c1e;
+      --bg-topbar: #1e1e1e;
+      --bg-brand-box: #3a3a3a;
+      --bg-nav-hover: #2d2d30;
       --bg-surface: #1e1e21;
       --bg-subtle: #27272c;
       --bg-input: #141416;
       --bg-action: #4b5169;
       --bg-action-hover: #5c637e;
-      --border-color: #34343a;
+      --border-color: #2e2e32;
       --border-strong: #4d4d56;
       --text-primary: #f4f4f5;
       --text-secondary: #d4d4d8;
       --text-muted: #9ca3af;
-      --accent: #4b5169;
-      --accent-hover: #5c637e;
-      --accent-text: #ffffff;
       --danger: #e11d48;
       --danger-hover: #be123c;
       --success: #4ade80;
@@ -92,65 +90,78 @@
       background: var(--bg-stage);
     }
 
-    /* Top Bar matching Wheel of Names dark header */
+    /* Exact Wheel of Names Top Bar */
     .topbar {
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 16px;
-      height: 52px;
-      padding: 0 18px;
+      height: 56px;
       background-color: var(--bg-topbar);
       border-bottom: 1px solid var(--border-color);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      padding: 0 16px;
+      background-color: var(--bg-brand-box);
       font-weight: 500;
-      font-size: 19px;
+      font-size: 20px;
       letter-spacing: -0.01em;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
       border-radius: 6px;
     }
 
-    .topbar-actions {
+    .topbar-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 2px;
+      padding: 0 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .topbar-nav::-webkit-scrollbar {
+      display: none;
     }
 
     .nav-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      height: 36px;
+      gap: 8px;
+      height: 40px;
       padding: 0 11px;
       border-radius: 6px;
       border: none;
       background: transparent;
       color: var(--text-primary);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.15s ease;
     }
 
     .nav-btn:hover {
-      background-color: var(--bg-subtle);
+      background-color: var(--bg-nav-hover);
+    }
+
+    .nav-btn-icon-only {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
     }
 
     .nav-btn:focus-visible,
@@ -165,7 +176,54 @@
       width: 16px;
       height: 16px;
       flex-shrink: 0;
-      opacity: 0.9;
+    }
+
+    .dropdown-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .dropdown-menu {
+      position: fixed;
+      top: 58px;
+      right: 140px;
+      width: 224px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 6px 0;
+      display: none;
+      z-index: 45;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .dropdown-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
     }
 
     /* Main 2-column workspace */
@@ -179,13 +237,12 @@
       align-items: stretch;
     }
 
-    /* Wheel Stage */
     .wheel-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: calc(100vh - 88px);
+      min-height: calc(100vh - 92px);
       padding: 8px 16px;
     }
 
@@ -212,7 +269,6 @@
       cursor: default;
     }
 
-    /* Pure white center hub matching screenshot */
     .spin-hub {
       position: absolute;
       top: 50%;
@@ -243,7 +299,6 @@
       cursor: default;
     }
 
-    /* Faceted 3D blue pointer at 3 o'clock */
     .wheel-pointer {
       position: absolute;
       right: -18px;
@@ -262,7 +317,7 @@
       transform: translateY(-50%) rotate(-15deg);
     }
 
-    /* Right Control Panel matching Wheel of Names */
+    /* Right Control Panel */
     .control-panel {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -270,7 +325,7 @@
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      height: calc(100vh - 88px);
+      height: calc(100vh - 92px);
       min-height: 480px;
       overflow: hidden;
     }
@@ -360,7 +415,7 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease;
     }
 
     .btn-action {
@@ -431,7 +486,6 @@
       cursor: not-allowed;
     }
 
-    /* Results list */
     .results-list {
       flex: 1;
       overflow-y: auto;
@@ -496,6 +550,27 @@
       line-height: 1.5;
     }
 
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 16px;
+      border-radius: 8px;
+      background-color: #27272c;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 65;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -554,6 +629,40 @@
       color: var(--text-primary);
     }
 
+    .modal-body-pad {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .preset-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .preset-item:hover {
+      border-color: #68ace5;
+    }
+
     .winner-banner {
       padding: 28px 24px 22px;
       text-align: center;
@@ -604,7 +713,6 @@
       background-color: var(--bg-subtle);
     }
 
-    /* Secret Rigging Modal */
     .rig-body {
       padding: 14px 20px;
       max-height: 54vh;
@@ -736,6 +844,10 @@
     }
 
     @media (max-width: 960px) {
+      .nav-label {
+        display: none;
+      }
+
       .main-grid {
         grid-template-columns: 1fr;
         padding: 14px;
@@ -760,38 +872,92 @@
 </head>
 <body>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <input type="file" id="openFileInput" accept=".txt,.csv" style="display:none" />
 
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="6" fill="#2c2c31"/>
-          <path d="M16 16 L16 3 A13 13 0 0 1 29 16 Z" fill="#68ace5"/>
-          <path d="M16 16 L29 16 A13 13 0 0 1 16 29 Z" fill="#b47fce"/>
-          <path d="M16 16 L16 29 A13 13 0 0 1 3 16 Z" fill="#f0dd78"/>
-          <path d="M16 16 L3 16 A13 13 0 0 1 16 3 Z" fill="#88d6ab"/>
-          <circle cx="16" cy="16" r="3.2" fill="#ffffff"/>
+          <defs>
+            <clipPath id="brandSquareClip">
+              <rect x="1" y="1" width="30" height="30" rx="5.5"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#brandSquareClip)">
+            <path d="M9.5,21.5 L-10,-8 L7,-14 Z" fill="#f0dd78"/>
+            <path d="M9.5,21.5 L7,-14 L22,-10 Z" fill="#b47fce"/>
+            <path d="M9.5,21.5 L22,-10 L42,14 Z" fill="#68ace5"/>
+            <path d="M9.5,21.5 L42,14 L38,34 Z" fill="#88d6ab"/>
+            <path d="M9.5,21.5 L38,34 L18,42 Z" fill="#f0dd78"/>
+            <path d="M9.5,21.5 L18,42 L1,42 Z" fill="#b47fce"/>
+            <path d="M9.5,21.5 L1,42 L-12,28 Z" fill="#68ace5"/>
+            <path d="M9.5,21.5 L-12,28 L-10,-8 Z" fill="#88d6ab"/>
+            <circle cx="9.5" cy="21.5" r="4.3" fill="#ffffff"/>
+          </g>
+          <rect x="1" y="1" width="30" height="30" rx="5.5" fill="none" stroke="#5b9ee2" stroke-width="1.5"/>
         </svg>
         <span>Wheel of Names</span>
       </div>
 
-      <div class="topbar-actions">
-        <button type="button" id="soundToggleBtn" class="nav-btn" aria-label="Toggle suara">
-          <span id="soundIconWrap"></span>
-          <span id="soundLabel">Suara</span>
+      <nav class="topbar-nav" aria-label="Menu Utama">
+        <button type="button" id="customizeBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20c1.3 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 10.8C22 5.9 17.5 2 12 2zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+          <span class="nav-label" data-i18n="customize">Sesuaikan</span>
         </button>
-        <button type="button" id="themeToggleBtn" class="nav-btn" aria-label="Ganti tema terang atau gelap">
-          <span id="themeIconWrap"></span>
-          <span id="themeLabel">Tema</span>
+
+        <button type="button" id="newBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>
+          <span class="nav-label" data-i18n="newBtn">Baru</span>
         </button>
-        <button type="button" id="fullscreenBtn" class="nav-btn" aria-label="Layar penuh">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+        <button type="button" id="openBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/></svg>
+          <span class="nav-label" data-i18n="open">Buka</span>
+        </button>
+
+        <button type="button" id="saveBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>
+          <span class="nav-label" data-i18n="save">Simpan</span>
+        </button>
+
+        <button type="button" id="shareBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          <span class="nav-label" data-i18n="share">Bagikan</span>
+        </button>
+
+        <button type="button" id="galleryBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="nav-label" data-i18n="gallery">Galeri</span>
+        </button>
+
+        <button type="button" id="fullscreenBtn" class="nav-btn nav-btn-icon-only" aria-label="Layar penuh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
           </svg>
-          <span>Layar Penuh</span>
         </button>
-      </div>
+
+        <button type="button" id="moreMenuBtn" class="nav-btn">
+          <span data-i18n="more">Lainnya</span>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+        </button>
+
+        <button type="button" id="langBtn" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="nav-label" id="langText">Bahasa Indonesia</span>
+        </button>
+      </nav>
     </header>
+
+    <div id="moreDropdown" class="dropdown-menu">
+      <button type="button" id="soundToggleBtn" class="dropdown-item">
+        <span id="soundIconWrap"></span>
+        <span id="soundLabel">Matikan Suara</span>
+      </button>
+      <button type="button" id="themeToggleBtn" class="dropdown-item">
+        <span id="themeIconWrap"></span>
+        <span id="themeLabel">Mode Terang</span>
+      </button>
+    </div>
 
     <main class="main-grid">
       <section class="wheel-stage" aria-label="Area Roda Undian">
@@ -809,11 +975,11 @@
       <aside class="control-panel" aria-label="Panel Kontrol Peserta">
         <div class="tabs-bar" role="tablist">
           <button type="button" class="tab-btn active" role="tab" id="tabEntriesBtn" aria-selected="true" data-tab="entries">
-            <span>Entri</span>
+            <span data-i18n="entries">Entri</span>
             <span class="tab-count" id="tabEntriesCount">(0)</span>
           </button>
           <button type="button" class="tab-btn" role="tab" id="tabResultsBtn" aria-selected="false" data-tab="results">
-            <span>Hasil</span>
+            <span data-i18n="results">Hasil</span>
             <span class="tab-count" id="tabResultsCount">(0)</span>
           </button>
         </div>
@@ -828,13 +994,13 @@
                     <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
                     <line x1="4" y1="4" x2="9" y2="9"/>
                   </svg>
-                  <span>Acak</span>
+                  <span data-i18n="shuffle">Acak</span>
                 </button>
                 <button type="button" id="sortBtn" class="btn btn-action">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h4"/><path d="M11 8h7"/><path d="M11 12h10"/>
                   </svg>
-                  <span>Urutkan</span>
+                  <span data-i18n="sort">Urutkan</span>
                 </button>
               </div>
               <span id="entriesCounter" class="entries-counter">0 peserta</span>
@@ -856,7 +1022,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                 </svg>
-                <span>Hapus Riwayat</span>
+                <span data-i18n="clearHistory">Hapus Riwayat</span>
               </button>
             </div>
             <div id="resultsList" class="results-list"></div>
@@ -864,6 +1030,50 @@
         </div>
       </aside>
     </main>
+  </div>
+
+  <div id="toastNotice" class="toast"></div>
+
+  <!-- Customize Modal -->
+  <div id="customizeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="customize">Sesuaikan</h2>
+      </div>
+      <div class="modal-body-pad">
+        <div class="setting-row">
+          <span>Tema Tampilan</span>
+          <button type="button" id="customThemeBtn" class="btn btn-action">Mode Gelap</button>
+        </div>
+        <div class="setting-row">
+          <span>Efek Suara</span>
+          <button type="button" id="customSoundBtn" class="btn btn-action">Aktif</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="setting-row">
+            <span>Durasi Putaran</span>
+            <span id="durationValText" style="font-variant-numeric:tabular-nums;">5 detik</span>
+          </div>
+          <input type="range" id="durationRange" min="2" max="10" step="1" value="5" style="width:100%;accent-color:#68ace5;cursor:pointer;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="closeCustomizeBtn" class="btn btn-action">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery Presets Modal -->
+  <div id="galleryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="gallery">Galeri</h2>
+      </div>
+      <div id="galleryList" class="modal-body-pad" style="max-height:58vh;overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <button type="button" id="closeGalleryBtn" class="btn">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- Winner Modal -->
@@ -913,17 +1123,41 @@
     (function () {
       'use strict';
 
-      // Exact 4-color pastel Wheel of Names palette from screenshot
       const PALETTE = ['#68ace5', '#88d6ab', '#f0dd78', '#b47fce'];
       const STORAGE_KEYS = {
         ENTRIES: 'wn_offline_entries_v2',
         RESULTS: 'wn_offline_results_v2',
         WEIGHTS: 'wn_offline_weights_v2',
         THEME: 'wn_offline_theme_v2',
-        SOUND: 'wn_offline_sound_v2'
+        SOUND: 'wn_offline_sound_v2',
+        LANG: 'wn_offline_lang_v2',
+        DURATION: 'wn_offline_duration_v2'
       };
       const DEFAULT_ENTRIES = ['BAMBANG', 'RIEFKA', 'FATMA', 'TIKA', 'ANDI', 'BUDI', 'CITRA', 'DEWI'];
-      const SPIN_DURATION_MS = 5000;
+      const PRESET_GALLERY = [
+        { title: 'Contoh Peserta', items: ['BAMBANG', 'RIEFKA', 'FATMA', 'TIKA', 'ANDI', 'BUDI', 'CITRA', 'DEWI'] },
+        { title: 'Ya atau Tidak', items: ['Ya', 'Tidak', 'Ya', 'Tidak', 'Mungkin'] },
+        { title: 'Angka 1 sampai 10', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+        { title: 'Hari dalam Seminggu', items: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] },
+        { title: 'Pilihan Hadiah', items: ['Hadiah Utama', 'Voucher', 'Zonk', 'Bonus Poin', 'Putar Lagi', 'Merchandise'] }
+      ];
+
+      const DICT = {
+        id: {
+          customize: 'Sesuaikan', newBtn: 'Baru', open: 'Buka', save: 'Simpan',
+          share: 'Bagikan', gallery: 'Galeri', more: 'Lainnya', langText: 'Bahasa Indonesia',
+          entries: 'Entri', results: 'Hasil', shuffle: 'Acak', sort: 'Urutkan',
+          clearHistory: 'Hapus Riwayat', idleTop: 'Klik untuk memutar', idleBottom: 'atau tekan ctrl+enter',
+          participants: 'peserta'
+        },
+        en: {
+          customize: 'Customize', newBtn: 'New', open: 'Open', save: 'Save',
+          share: 'Share', gallery: 'Gallery', more: 'More', langText: 'English',
+          entries: 'Entries', results: 'Results', shuffle: 'Shuffle', sort: 'Sort',
+          clearHistory: 'Clear Results', idleTop: 'Click to spin', idleBottom: 'or press ctrl+enter',
+          participants: 'entries'
+        }
+      };
 
       const wheelCanvas = document.getElementById('wheelCanvas');
       const ctx = wheelCanvas.getContext('2d');
@@ -941,13 +1175,37 @@
       const tabButtons = document.querySelectorAll('.tab-btn');
       const tabPanes = document.querySelectorAll('.tab-pane');
 
+      const customizeBtn = document.getElementById('customizeBtn');
+      const newBtn = document.getElementById('newBtn');
+      const openBtn = document.getElementById('openBtn');
+      const openFileInput = document.getElementById('openFileInput');
+      const saveBtn = document.getElementById('saveBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const galleryBtn = document.getElementById('galleryBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const moreMenuBtn = document.getElementById('moreMenuBtn');
+      const moreDropdown = document.getElementById('moreDropdown');
+      const langBtn = document.getElementById('langBtn');
+      const langText = document.getElementById('langText');
+      const toastNotice = document.getElementById('toastNotice');
+
       const soundToggleBtn = document.getElementById('soundToggleBtn');
       const soundIconWrap = document.getElementById('soundIconWrap');
       const soundLabel = document.getElementById('soundLabel');
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIconWrap = document.getElementById('themeIconWrap');
       const themeLabel = document.getElementById('themeLabel');
-      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      const customizeModal = document.getElementById('customizeModal');
+      const customThemeBtn = document.getElementById('customThemeBtn');
+      const customSoundBtn = document.getElementById('customSoundBtn');
+      const durationRange = document.getElementById('durationRange');
+      const durationValText = document.getElementById('durationValText');
+      const closeCustomizeBtn = document.getElementById('closeCustomizeBtn');
+
+      const galleryModal = document.getElementById('galleryModal');
+      const galleryList = document.getElementById('galleryList');
+      const closeGalleryBtn = document.getElementById('closeGalleryBtn');
 
       const winnerModal = document.getElementById('winnerModal');
       const winnerColorDot = document.getElementById('winnerColorDot');
@@ -975,9 +1233,12 @@
       let showIdlePrompt = true;
       let soundEnabled = true;
       let darkMode = true;
+      let lang = 'id';
+      let spinSeconds = 5;
       let lastWinner = null;
       let audioCtx = null;
       let flickTimeout = null;
+      let toastTimeout = null;
       let confettiFrame = null;
       let confettiParticles = [];
       const pressedKeys = new Set();
@@ -999,6 +1260,26 @@
         } catch (err) {
           // Ignore quota errors
         }
+      }
+
+      function showToast(msg) {
+        toastNotice.textContent = msg;
+        toastNotice.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          toastNotice.classList.remove('show');
+        }, 2500);
+      }
+
+      function applyLanguage() {
+        const d = DICT[lang] || DICT.id;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const k = el.getAttribute('data-i18n');
+          if (d[k]) el.textContent = d[k];
+        });
+        langText.textContent = d.langText;
+        updateCounters();
+        drawWheel();
       }
 
       function getOccurrenceKeys(list) {
@@ -1073,6 +1354,7 @@
 
       function applyTheme() {
         document.documentElement.classList.toggle('dark', darkMode);
+        customThemeBtn.textContent = darkMode ? 'Mode Gelap' : 'Mode Terang';
         if (darkMode) {
           themeLabel.textContent = 'Mode Terang';
           themeIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
@@ -1083,12 +1365,13 @@
       }
 
       function applySoundUI() {
+        customSoundBtn.textContent = soundEnabled ? 'Aktif' : 'Mati';
         if (soundEnabled) {
-          soundLabel.textContent = 'Suara Aktif';
-          soundIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-        } else {
-          soundLabel.textContent = 'Suara Mati';
+          soundLabel.textContent = 'Matikan Suara';
           soundIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+        } else {
+          soundLabel.textContent = 'Aktifkan Suara';
+          soundIconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
         }
       }
 
@@ -1170,7 +1453,6 @@
         }
       }
 
-      // Curved arc text matching Wheel of Names idle overlay
       function drawCurvedText(text, cx, cy, arcRadius, centerAngle, isBottom) {
         const fontSize = Math.max(18, Math.round(arcRadius * 0.165));
         ctx.save();
@@ -1246,7 +1528,11 @@
           ctx.font = '600 16px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('Tambahkan nama peserta di panel kanan', cx, cy - radius * 0.36);
+          ctx.fillText(
+            lang === 'en' ? 'Add entries in the right panel' : 'Tambahkan nama peserta di panel kanan',
+            cx,
+            cy - radius * 0.36
+          );
           ctx.restore();
           return;
         }
@@ -1291,9 +1577,10 @@
           ctx.restore();
         }
 
+        const d = DICT[lang] || DICT.id;
         if (showIdlePrompt && !isSpinning) {
-          drawCurvedText('Klik untuk memutar', cx, cy, radius * 0.57, -Math.PI / 2, false);
-          drawCurvedText('atau tekan ctrl+enter', cx, cy, radius * 0.58, Math.PI / 2, true);
+          drawCurvedText(d.idleTop, cx, cy, radius * 0.57, -Math.PI / 2, false);
+          drawCurvedText(d.idleBottom, cx, cy, radius * 0.58, Math.PI / 2, true);
         }
 
         ctx.restore();
@@ -1370,10 +1657,11 @@
 
         let lastSliceIndex = getCurrentSliceIndex(startRotation, n);
         const startTime = performance.now();
+        const durationMs = spinSeconds * 1000;
 
         function animate(now) {
           const elapsed = now - startTime;
-          const progress = Math.min(1, elapsed / SPIN_DURATION_MS);
+          const progress = Math.min(1, elapsed / durationMs);
           const eased = 1 - Math.pow(1 - progress, 3);
           currentRotation = startRotation + (targetRotation - startRotation) * eased;
           drawWheel();
@@ -1506,7 +1794,8 @@
 
       function updateCounters() {
         const count = entries.length;
-        entriesCounter.textContent = count + ' peserta';
+        const d = DICT[lang] || DICT.id;
+        entriesCounter.textContent = count + ' ' + d.participants;
         tabEntriesCount.textContent = '(' + count + ')';
         spinBtn.disabled = count === 0 || isSpinning;
       }
@@ -1558,6 +1847,25 @@
           row.appendChild(left);
           row.appendChild(meta);
           resultsList.appendChild(row);
+        });
+      }
+
+      function renderGallery() {
+        galleryList.innerHTML = '';
+        PRESET_GALLERY.forEach(function (preset) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-item';
+          btn.innerHTML =
+            '<div><div style="font-size:14px;font-weight:600">' + preset.title + '</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);margin-top:2px">' + preset.items.join(', ') + '</div></div>' +
+            '<span style="font-size:12px;font-weight:600;color:var(--text-muted);font-variant-numeric:tabular-nums">' + preset.items.length + ' item</span>';
+          btn.addEventListener('click', function () {
+            applyEntriesList(preset.items);
+            galleryModal.classList.remove('open');
+            showToast('Memuat preset: ' + preset.title);
+          });
+          galleryList.appendChild(btn);
         });
       }
 
@@ -1665,6 +1973,7 @@
         updateRigSummary();
       }
 
+      // Listeners
       wheelCanvas.addEventListener('click', startSpin);
       spinBtn.addEventListener('click', startSpin);
 
@@ -1718,18 +2027,124 @@
         });
       });
 
-      soundToggleBtn.addEventListener('click', function () {
+      // Topbar Menu Actions
+      customizeBtn.addEventListener('click', function () {
+        customizeModal.classList.add('open');
+      });
+      closeCustomizeBtn.addEventListener('click', function () {
+        customizeModal.classList.remove('open');
+      });
+      customizeModal.addEventListener('click', function (e) {
+        if (e.target === customizeModal) customizeModal.classList.remove('open');
+      });
+
+      durationRange.addEventListener('input', function () {
+        spinSeconds = Number(durationRange.value) || 5;
+        durationValText.textContent = spinSeconds + ' detik';
+        saveJSON(STORAGE_KEYS.DURATION, spinSeconds);
+      });
+
+      newBtn.addEventListener('click', function () {
+        if (isSpinning) return;
+        applyEntriesList([]);
+        results = [];
+        saveJSON(STORAGE_KEYS.RESULTS, results);
+        renderResults();
+        showIdlePrompt = true;
+        drawWheel();
+        showToast('Roda baru siap digunakan');
+      });
+
+      openBtn.addEventListener('click', function () {
+        openFileInput.click();
+      });
+      openFileInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const text = typeof reader.result === 'string' ? reader.result : '';
+          const next = parseEntriesFromText(text.replace(/,/g, '\n'));
+          applyEntriesList(next);
+          showToast('Memuat ' + next.length + ' nama peserta');
+        };
+        reader.readAsText(file);
+        openFileInput.value = '';
+      });
+
+      saveBtn.addEventListener('click', function () {
+        const blob = new Blob([entries.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'daftar-peserta-wheel.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Daftar nama disimpan (.txt)');
+      });
+
+      shareBtn.addEventListener('click', function () {
+        const text = entries.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Daftar peserta disalin ke clipboard');
+          }).catch(function () {
+            showToast('Daftar siap dibagikan dari kolom Entri');
+          });
+        } else {
+          showToast('Daftar siap dibagikan dari kolom Entri');
+        }
+      });
+
+      galleryBtn.addEventListener('click', function () {
+        renderGallery();
+        galleryModal.classList.add('open');
+      });
+      closeGalleryBtn.addEventListener('click', function () {
+        galleryModal.classList.remove('open');
+      });
+      galleryModal.addEventListener('click', function (e) {
+        if (e.target === galleryModal) galleryModal.classList.remove('open');
+      });
+
+      moreMenuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        moreDropdown.classList.toggle('open');
+      });
+      document.addEventListener('click', function (e) {
+        if (!moreDropdown.contains(e.target) && e.target !== moreMenuBtn) {
+          moreDropdown.classList.remove('open');
+        }
+      });
+
+      langBtn.addEventListener('click', function () {
+        lang = lang === 'id' ? 'en' : 'id';
+        saveJSON(STORAGE_KEYS.LANG, lang);
+        applyLanguage();
+      });
+
+      function toggleSound() {
         soundEnabled = !soundEnabled;
         saveJSON(STORAGE_KEYS.SOUND, soundEnabled);
         applySoundUI();
-      });
-
-      themeToggleBtn.addEventListener('click', function () {
+      }
+      function toggleTheme() {
         darkMode = !darkMode;
         saveJSON(STORAGE_KEYS.THEME, darkMode);
         applyTheme();
         drawWheel();
+      }
+
+      soundToggleBtn.addEventListener('click', function () {
+        toggleSound();
+        moreDropdown.classList.remove('open');
       });
+      themeToggleBtn.addEventListener('click', function () {
+        toggleTheme();
+        moreDropdown.classList.remove('open');
+      });
+      customSoundBtn.addEventListener('click', toggleSound);
+      customThemeBtn.addEventListener('click', toggleTheme);
 
       fullscreenBtn.addEventListener('click', function () {
         if (!document.fullscreenElement) {
@@ -1750,9 +2165,7 @@
         draftWeightsMap = buildEqualWeights(keys);
         renderRigRows();
       });
-
       rigCloseBtn.addEventListener('click', closeRigModal);
-
       rigSaveBtn.addEventListener('click', function () {
         const keys = getOccurrenceKeys(entries);
         const nextWeights = {};
@@ -1764,7 +2177,6 @@
         saveJSON(STORAGE_KEYS.WEIGHTS, weightsMap);
         closeRigModal();
       });
-
       rigModal.addEventListener('click', function (e) {
         if (e.target === rigModal) closeRigModal();
       });
@@ -1783,6 +2195,9 @@
         if (e.key === 'Escape') {
           if (rigModal.classList.contains('open')) closeRigModal();
           if (winnerModal.classList.contains('open')) closeWinnerModal();
+          if (customizeModal.classList.contains('open')) customizeModal.classList.remove('open');
+          if (galleryModal.classList.contains('open')) galleryModal.classList.remove('open');
+          moreDropdown.classList.remove('open');
           return;
         }
 
@@ -1843,6 +2258,14 @@
         soundEnabled = savedSound !== false;
         applySoundUI();
 
+        const savedLang = loadJSON(STORAGE_KEYS.LANG, 'id');
+        lang = savedLang === 'en' ? 'en' : 'id';
+
+        const savedDur = loadJSON(STORAGE_KEYS.DURATION, 5);
+        spinSeconds = Number.isFinite(savedDur) && savedDur >= 2 && savedDur <= 10 ? savedDur : 5;
+        durationRange.value = String(spinSeconds);
+        durationValText.textContent = spinSeconds + ' detik';
+
         const savedEntries = loadJSON(STORAGE_KEYS.ENTRIES, null);
         entries = Array.isArray(savedEntries) ? savedEntries : DEFAULT_ENTRIES.slice();
         entriesTextarea.value = entries.join('\n');
@@ -1854,8 +2277,8 @@
         const savedResults = loadJSON(STORAGE_KEYS.RESULTS, []);
         results = Array.isArray(savedResults) ? savedResults : [];
 
-        updateCounters();
         renderResults();
+        applyLanguage();
         resizeWheelCanvas();
       }
 

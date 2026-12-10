@@ -1,10 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownAZ,
+  ChevronDown,
   Download,
+  FilePlus,
+  FolderOpen,
+  Globe,
   Maximize2,
   Minimize2,
   Moon,
+  Palette,
+  Save,
+  Search,
+  Share2,
   Shuffle,
   Sun,
   Trash2,
@@ -21,10 +29,21 @@ const STORAGE_KEYS = {
   WEIGHTS: 'wn_offline_weights_v2',
   THEME: 'wn_offline_theme_v2',
   SOUND: 'wn_offline_sound_v2',
+  LANG: 'wn_offline_lang_v2',
+  DURATION: 'wn_offline_duration_v2',
 } as const;
 
 const DEFAULT_ENTRIES = ['BAMBANG', 'RIEFKA', 'FATMA', 'TIKA', 'ANDI', 'BUDI', 'CITRA', 'DEWI'];
-const SPIN_DURATION_MS = 5000;
+
+const PRESET_GALLERY: { title: string; items: string[] }[] = [
+  { title: 'Contoh Peserta', items: ['BAMBANG', 'RIEFKA', 'FATMA', 'TIKA', 'ANDI', 'BUDI', 'CITRA', 'DEWI'] },
+  { title: 'Ya atau Tidak', items: ['Ya', 'Tidak', 'Ya', 'Tidak', 'Mungkin'] },
+  { title: 'Angka 1 sampai 10', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+  { title: 'Hari dalam Seminggu', items: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] },
+  { title: 'Pilihan Hadiah', items: ['Hadiah Utama', 'Voucher', 'Zonk', 'Bonus Poin', 'Putar Lagi', 'Merchandise'] },
+];
+
+type Lang = 'id' | 'en';
 
 interface WinnerResult {
   name: string;
@@ -185,6 +204,11 @@ function drawCurvedArcText(
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => loadJSON<boolean>(STORAGE_KEYS.THEME, true) !== false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadJSON<boolean>(STORAGE_KEYS.SOUND, true) !== false);
+  const [lang, setLang] = useState<Lang>(() => (loadJSON<Lang>(STORAGE_KEYS.LANG, 'id') === 'en' ? 'en' : 'id'));
+  const [spinSeconds, setSpinSeconds] = useState<number>(() => {
+    const d = loadJSON<number>(STORAGE_KEYS.DURATION, 5);
+    return Number.isFinite(d) && d >= 2 && d <= 15 ? d : 5;
+  });
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   const [entriesText, setEntriesText] = useState<string>(() => {
@@ -215,13 +239,20 @@ export default function App() {
 
   const [winnerModal, setWinnerModal] = useState<ActiveWinner | null>(null);
   const [rigModalOpen, setRigModalOpen] = useState<boolean>(false);
+  const [customizeOpen, setCustomizeOpen] = useState<boolean>(false);
+  const [galleryOpen, setGalleryOpen] = useState<boolean>(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState<boolean>(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [draftWeights, setDraftWeights] = useState<Record<string, number>>({});
 
   const wheelCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const confettiCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const rotationRef = useRef<number>(-Math.PI * 0.62);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const flickTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const confettiFrameRef = useRef<number | null>(null);
   const spinFrameRef = useRef<number | null>(null);
   const pressedKeysRef = useRef<Set<string>>(new Set());
@@ -231,6 +262,61 @@ export default function App() {
     KeyB: 0,
   });
 
+  const labels = useMemo(() => {
+    if (lang === 'en') {
+      return {
+        customize: 'Customize',
+        newBtn: 'New',
+        open: 'Open',
+        save: 'Save',
+        share: 'Share',
+        gallery: 'Gallery',
+        more: 'More',
+        langName: 'English',
+        entries: 'Entries',
+        results: 'Results',
+        shuffle: 'Shuffle',
+        sort: 'Sort',
+        participants: 'entries',
+        clearHistory: 'Clear Results',
+        noResults: 'No winners yet.',
+        noResultsSub: 'Spin the wheel to pick the first winner.',
+        winnerTitle: 'We have a winner!',
+        congrats: 'Congratulations to',
+        idleTop: 'Click to spin',
+        idleBottom: 'or press ctrl+enter',
+      };
+    }
+    return {
+      customize: 'Sesuaikan',
+      newBtn: 'Baru',
+      open: 'Buka',
+      save: 'Simpan',
+      share: 'Bagikan',
+      gallery: 'Galeri',
+      more: 'Lainnya',
+      langName: 'Bahasa Indonesia',
+      entries: 'Entri',
+      results: 'Hasil',
+      shuffle: 'Acak',
+      sort: 'Urutkan',
+      participants: 'peserta',
+      clearHistory: 'Hapus Riwayat',
+      noResults: 'Belum ada pemenang.',
+      noResultsSub: 'Putar roda untuk memilih pemenang pertama.',
+      winnerTitle: 'Kita punya pemenang!',
+      congrats: 'Selamat kepada',
+      idleTop: 'Klik untuk memutar',
+      idleBottom: 'atau tekan ctrl+enter',
+    };
+  }, [lang]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2600);
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
     saveJSON(STORAGE_KEYS.THEME, darkMode);
@@ -239,6 +325,14 @@ export default function App() {
   useEffect(() => {
     saveJSON(STORAGE_KEYS.SOUND, soundEnabled);
   }, [soundEnabled]);
+
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.LANG, lang);
+  }, [lang]);
+
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.DURATION, spinSeconds);
+  }, [spinSeconds]);
 
   useEffect(() => {
     saveJSON(STORAGE_KEYS.ENTRIES, entries);
@@ -256,6 +350,16 @@ export default function App() {
     const onFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setMoreMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
   const ensureAudioContext = useCallback((): AudioContext | null => {
@@ -369,7 +473,11 @@ export default function App() {
         ctx.font = '600 15px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Tambahkan nama peserta di panel kanan', cx, cy - radius * 0.36);
+        ctx.fillText(
+          lang === 'en' ? 'Add entries in the right panel' : 'Tambahkan nama peserta di panel kanan',
+          cx,
+          cy - radius * 0.36,
+        );
         ctx.restore();
         return;
       }
@@ -417,13 +525,13 @@ export default function App() {
       const spinningNow = spinningOverride !== undefined ? spinningOverride : isSpinning;
       const showPromptNow = promptOverride !== undefined ? promptOverride : showIdlePrompt;
       if (showPromptNow && !spinningNow) {
-        drawCurvedArcText(ctx, 'Klik untuk memutar', cx, cy, radius * 0.57, -Math.PI / 2, false);
-        drawCurvedArcText(ctx, 'atau tekan ctrl+enter', cx, cy, radius * 0.58, Math.PI / 2, true);
+        drawCurvedArcText(ctx, labels.idleTop, cx, cy, radius * 0.57, -Math.PI / 2, false);
+        drawCurvedArcText(ctx, labels.idleBottom, cx, cy, radius * 0.58, Math.PI / 2, true);
       }
 
       ctx.restore();
     },
-    [darkMode, entries, isSpinning, showIdlePrompt],
+    [darkMode, entries, isSpinning, labels.idleBottom, labels.idleTop, lang, showIdlePrompt],
   );
 
   useEffect(() => {
@@ -522,6 +630,7 @@ export default function App() {
       stopConfetti();
       if (spinFrameRef.current !== null) cancelAnimationFrame(spinFrameRef.current);
       if (flickTimerRef.current !== null) clearTimeout(flickTimerRef.current);
+      if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
     };
   }, [stopConfetti]);
 
@@ -581,10 +690,11 @@ export default function App() {
 
     let lastSliceIndex = getCurrentSliceIndex(startRotation, n);
     const startTime = performance.now();
+    const durationMs = spinSeconds * 1000;
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / SPIN_DURATION_MS);
+      const progress = Math.min(1, elapsed / durationMs);
       const eased = 1 - Math.pow(1 - progress, 3);
       rotationRef.current = startRotation + (targetRotation - startRotation) * eased;
       drawWheel(true, false);
@@ -626,6 +736,7 @@ export default function App() {
     pickWeightedWinnerIndex,
     playTickSound,
     playWinSound,
+    spinSeconds,
     startConfetti,
     triggerPointerFlick,
   ]);
@@ -728,6 +839,9 @@ export default function App() {
       if (e.key === 'Escape') {
         if (rigModalOpen) setRigModalOpen(false);
         if (winnerModal) handleCloseWinnerModal();
+        if (customizeOpen) setCustomizeOpen(false);
+        if (galleryOpen) setGalleryOpen(false);
+        if (moreMenuOpen) setMoreMenuOpen(false);
         return;
       }
 
@@ -774,7 +888,16 @@ export default function App() {
       document.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('blur', onBlur);
     };
-  }, [handleCloseWinnerModal, handleSpin, openRigModal, rigModalOpen, winnerModal]);
+  }, [
+    customizeOpen,
+    galleryOpen,
+    handleCloseWinnerModal,
+    handleSpin,
+    moreMenuOpen,
+    openRigModal,
+    rigModalOpen,
+    winnerModal,
+  ]);
 
   const draftTotal = useMemo(() => {
     let sum = 0;
@@ -793,6 +916,50 @@ export default function App() {
     }
   };
 
+  // Topbar menu handlers
+  const handleNewWheel = () => {
+    if (isSpinning) return;
+    applyEntriesList([]);
+    setResults([]);
+    setShowIdlePrompt(true);
+    showToast(lang === 'en' ? 'Started a blank wheel' : 'Roda baru siap digunakan');
+  };
+
+  const handleOpenFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      const parsed = parseEntries(content.replace(/,/g, '\n'));
+      applyEntriesList(parsed);
+      showToast(lang === 'en' ? `Loaded ${parsed.length} entries` : `Memuat ${parsed.length} nama peserta`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleSaveList = () => {
+    const blob = new Blob([entries.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'daftar-peserta-wheel.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(lang === 'en' ? 'Entries saved as .txt' : 'Daftar nama disimpan (.txt)');
+  };
+
+  const handleShareList = async () => {
+    const text = entries.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(lang === 'en' ? 'Entries copied to clipboard' : 'Daftar peserta disalin ke clipboard');
+    } catch {
+      showToast(lang === 'en' ? 'Entries ready in editor' : 'Daftar siap dibagikan dari kolom Entri');
+    }
+  };
+
   return (
     <div
       className="min-h-screen flex flex-col text-slate-900 dark:text-zinc-100 transition-colors"
@@ -808,57 +975,179 @@ export default function App() {
         className="fixed inset-0 w-full h-full pointer-events-none z-60"
       />
 
-      {/* Top Bar matching Wheel of Names */}
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-4 h-[52px] px-4 sm:px-5 bg-white dark:bg-[#1c1c1e] border-b border-slate-200 dark:border-[#303036]">
-        <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <svg className="w-8 h-8 rounded-md shrink-0" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="6" fill="#2c2c31" />
-            <path d="M16 16 L16 3 A13 13 0 0 1 29 16 Z" fill="#68ace5" />
-            <path d="M16 16 L29 16 A13 13 0 0 1 16 29 Z" fill="#b47fce" />
-            <path d="M16 16 L16 29 A13 13 0 0 1 3 16 Z" fill="#f0dd78" />
-            <path d="M16 16 L3 16 A13 13 0 0 1 16 3 Z" fill="#88d6ab" />
-            <circle cx="16" cy="16" r="3.2" fill="#ffffff" />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".txt,.csv"
+        onChange={handleOpenFile}
+        className="hidden"
+      />
+
+      {/* Exact Wheel of Names Top Bar matching reference image */}
+      <header className="sticky top-0 z-30 flex items-stretch justify-between h-14 bg-white dark:bg-[#1e1e1e] border-b border-slate-200 dark:border-[#2e2e32]">
+        {/* Left Brand Zone with lighter dark-charcoal surface & offset starburst square icon */}
+        <div className="flex items-center gap-3 px-4 bg-slate-100 dark:bg-[#3a3a3a] whitespace-nowrap shrink-0">
+          <svg className="w-9 h-9 rounded-md shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <clipPath id="brandSquareClip">
+                <rect x="1" y="1" width="30" height="30" rx="5.5" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#brandSquareClip)">
+              {/* Radial pastel wedges centered at lower-left (9.5, 21.5) */}
+              <path d="M9.5,21.5 L-10,-8 L7,-14 Z" fill="#f0dd78" />
+              <path d="M9.5,21.5 L7,-14 L22,-10 Z" fill="#b47fce" />
+              <path d="M9.5,21.5 L22,-10 L42,14 Z" fill="#68ace5" />
+              <path d="M9.5,21.5 L42,14 L38,34 Z" fill="#88d6ab" />
+              <path d="M9.5,21.5 L38,34 L18,42 Z" fill="#f0dd78" />
+              <path d="M9.5,21.5 L18,42 L1,42 Z" fill="#b47fce" />
+              <path d="M9.5,21.5 L1,42 L-12,28 Z" fill="#68ace5" />
+              <path d="M9.5,21.5 L-12,28 L-10,-8 Z" fill="#88d6ab" />
+              <circle cx="9.5" cy="21.5" r="4.3" fill="#ffffff" />
+            </g>
+            <rect
+              x="1"
+              y="1"
+              width="30"
+              height="30"
+              rx="5.5"
+              fill="none"
+              stroke="#5b9ee2"
+              strokeWidth="1.5"
+            />
           </svg>
-          <span className="text-[19px] font-medium tracking-tight">Wheel of Names</span>
+          <span className="text-[20px] font-medium tracking-tight text-slate-900 dark:text-white">
+            Wheel of Names
+          </span>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {/* Right Menu Items matching exact icons & labels */}
+        <nav
+          aria-label="Menu Utama"
+          className="flex items-center gap-0.5 sm:gap-1 px-2 sm:px-3 overflow-x-auto no-scrollbar"
+        >
           <button
             type="button"
-            onClick={() => setSoundEnabled((s) => !s)}
-            className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2a2a2f] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            onClick={() => setCustomizeOpen(true)}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4 shrink-0" /> : <VolumeX className="w-4 h-4 shrink-0" />}
-            <span className="hidden sm:inline">{soundEnabled ? 'Suara Aktif' : 'Suara Mati'}</span>
+            <Palette className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{labels.customize}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setDarkMode((d) => !d)}
-            className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2a2a2f] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            onClick={handleNewWheel}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            {darkMode ? <Sun className="w-4 h-4 shrink-0" /> : <Moon className="w-4 h-4 shrink-0" />}
-            <span className="hidden sm:inline">{darkMode ? 'Mode Terang' : 'Mode Gelap'}</span>
+            <FilePlus className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{labels.newBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <FolderOpen className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{labels.open}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveList}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <Save className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{labels.save}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShareList}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <Share2 className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{labels.share}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setGalleryOpen(true)}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <Search className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{labels.gallery}</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleFullscreen}
             aria-label={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
-            className="hidden md:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2a2a2f] text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] shrink-0 transition-colors cursor-pointer"
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4 shrink-0" /> : <Maximize2 className="w-4 h-4 shrink-0" />}
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
 
-          <a
-            href="/spin-wheel.html"
-            download="spin-wheel-offline.html"
-            className="inline-flex items-center gap-1.5 h-8 px-3 ml-1 rounded-md bg-[#4b5169] hover:bg-[#5c637e] text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors"
+          {/* More dropdown */}
+          <div ref={moreMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setMoreMenuOpen((o) => !o)}
+              className="inline-flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <span>{labels.more}</span>
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+            </button>
+
+            {moreMenuOpen && (
+              <div className="absolute right-0 mt-1 w-56 rounded-lg bg-white dark:bg-[#252529] border border-slate-200 dark:border-[#38383f] shadow-xl py-1.5 z-40">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSoundEnabled((s) => !s);
+                    setMoreMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238] cursor-pointer"
+                >
+                  {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  <span>{soundEnabled ? 'Matikan Suara' : 'Aktifkan Suara'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDarkMode((d) => !d);
+                    setMoreMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238] cursor-pointer"
+                >
+                  {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  <span>{darkMode ? 'Mode Terang' : 'Mode Gelap'}</span>
+                </button>
+
+                <a
+                  href="/spin-wheel.html"
+                  download="spin-wheel-offline.html"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238]"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Unduh HTML Offline</span>
+                </a>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLang((l) => (l === 'id' ? 'en' : 'id'))}
+            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            <span>Unduh HTML Offline</span>
-          </a>
-        </div>
+            <Globe className="w-4 h-4 shrink-0" />
+            <span className="hidden lg:inline">{labels.langName}</span>
+          </button>
+        </nav>
       </header>
 
       {/* Main 2-Column Workspace */}
@@ -866,7 +1155,7 @@ export default function App() {
         {/* Left/Center: Wheel Area */}
         <section
           aria-label="Area Roda Undian"
-          className="flex flex-col items-center justify-center lg:min-h-[calc(100vh-88px)] py-2"
+          className="flex flex-col items-center justify-center lg:min-h-[calc(100vh-92px)] py-2"
         >
           <div className="relative w-[min(88vw,440px)] lg:w-[min(78vh,100%,620px)] aspect-square flex items-center justify-center select-none">
             <canvas
@@ -878,7 +1167,7 @@ export default function App() {
               }`}
             />
 
-            {/* Pure white center hub matching screenshot */}
+            {/* Pure white center hub */}
             <button
               type="button"
               onClick={handleSpin}
@@ -909,12 +1198,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* Right: Entries & Results Panel matching Wheel of Names dark card */}
+        {/* Right: Entries & Results Panel */}
         <aside
           aria-label="Panel Kontrol Peserta"
-          className="bg-white dark:bg-[#1e1e21] border border-slate-200 dark:border-[#34343a] rounded-lg shadow-sm flex flex-col h-[460px] lg:h-[calc(100vh-88px)] lg:min-h-[480px] overflow-hidden"
+          className="bg-white dark:bg-[#1e1e21] border border-slate-200 dark:border-[#34343a] rounded-lg shadow-sm flex flex-col h-[460px] lg:h-[calc(100vh-92px)] lg:min-h-[480px] overflow-hidden"
         >
-          {/* Tabs */}
           <div
             role="tablist"
             className="grid grid-cols-2 border-b border-slate-200 dark:border-[#34343a] bg-white dark:bg-[#1e1e21]"
@@ -930,7 +1218,7 @@ export default function App() {
                   : 'border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
               }`}
             >
-              <span>Entri</span>
+              <span>{labels.entries}</span>
               <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
                 ({entries.length})
               </span>
@@ -947,7 +1235,7 @@ export default function App() {
                   : 'border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
               }`}
             >
-              <span>Hasil</span>
+              <span>{labels.results}</span>
               <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">
                 ({results.length})
               </span>
@@ -966,7 +1254,7 @@ export default function App() {
                       className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-[5px] bg-[#4b5169] hover:bg-[#5c637e] text-white text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors whitespace-nowrap"
                     >
                       <Shuffle className="w-3.5 h-3.5 shrink-0" />
-                      <span>Acak</span>
+                      <span>{labels.shuffle}</span>
                     </button>
 
                     <button
@@ -976,12 +1264,12 @@ export default function App() {
                       className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-[5px] bg-[#4b5169] hover:bg-[#5c637e] text-white text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors whitespace-nowrap"
                     >
                       <ArrowDownAZ className="w-3.5 h-3.5 shrink-0" />
-                      <span>Urutkan</span>
+                      <span>{labels.sort}</span>
                     </button>
                   </div>
 
                   <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
-                    {entries.length} peserta
+                    {entries.length} {labels.participants}
                   </span>
                 </div>
 
@@ -999,7 +1287,7 @@ export default function App() {
               <div className="flex-1 flex flex-col gap-3 min-h-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums">
-                    {results.length > 0 ? `${results.length} pemenang tercatat` : 'Belum ada pemenang'}
+                    {results.length > 0 ? `${results.length} pemenang tercatat` : labels.noResults}
                   </span>
 
                   <button
@@ -1009,15 +1297,15 @@ export default function App() {
                     className="inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-[5px] bg-[#4b5169] hover:bg-[#5c637e] text-white text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Hapus Riwayat</span>
+                    <span>{labels.clearHistory}</span>
                   </button>
                 </div>
 
                 {results.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center px-4 text-sm text-slate-500 dark:text-zinc-400">
-                    Belum ada riwayat pemenang.
+                    {labels.noResults}
                     <br />
-                    Putar roda untuk memilih pemenang pertama.
+                    {labels.noResultsSub}
                   </div>
                 ) : (
                   <div className="flex-1 overflow-y-auto space-y-2 pr-1">
@@ -1046,6 +1334,136 @@ export default function App() {
         </aside>
       </main>
 
+      {/* Toast Notice */}
+      {toastMsg && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-slate-900 dark:bg-[#2a2a30] text-white text-sm font-medium shadow-lg border border-slate-700">
+          {toastMsg}
+        </div>
+      )}
+
+      {/* Customize Modal */}
+      {customizeOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCustomizeOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+        >
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#1e1e21] border border-slate-200 dark:border-[#34343a] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#34343a]">
+              <h2 className="text-lg font-bold">{labels.customize}</h2>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold">Tema Tampilan</span>
+                <button
+                  type="button"
+                  onClick={() => setDarkMode((d) => !d)}
+                  className="inline-flex items-center gap-2 h-9 px-3.5 rounded-md bg-[#4b5169] hover:bg-[#5c637e] text-white text-sm font-semibold cursor-pointer"
+                >
+                  {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  <span>{darkMode ? 'Mode Gelap' : 'Mode Terang'}</span>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold">Efek Suara</span>
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled((s) => !s)}
+                  className="inline-flex items-center gap-2 h-9 px-3.5 rounded-md bg-[#4b5169] hover:bg-[#5c637e] text-white text-sm font-semibold cursor-pointer"
+                >
+                  {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  <span>{soundEnabled ? 'Aktif' : 'Mati'}</span>
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-sm font-semibold">
+                  <span>Durasi Putaran</span>
+                  <span className="tabular-nums">{spinSeconds} detik</span>
+                </div>
+                <input
+                  type="range"
+                  min={2}
+                  max={10}
+                  step={1}
+                  value={spinSeconds}
+                  onChange={(e) => setSpinSeconds(Number(e.target.value))}
+                  className="w-full accent-[#68ace5] cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="px-5 py-3 bg-slate-50 dark:bg-[#27272c] border-t border-slate-200 dark:border-[#34343a] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(false)}
+                className="h-9 px-4 rounded-md bg-[#4b5169] hover:bg-[#5c637e] text-white text-sm font-semibold cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Gallery Presets Modal */}
+      {galleryOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setGalleryOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+        >
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#1e1e21] border border-slate-200 dark:border-[#34343a] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#34343a]">
+              <h2 className="text-lg font-bold">{labels.gallery}</h2>
+            </div>
+
+            <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+              {PRESET_GALLERY.map((preset) => (
+                <button
+                  key={preset.title}
+                  type="button"
+                  onClick={() => {
+                    applyEntriesList(preset.items);
+                    setGalleryOpen(false);
+                    showToast(`Memuat preset: ${preset.title}`);
+                  }}
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-slate-200 dark:border-[#34343a] bg-slate-50 dark:bg-[#141416] hover:border-[#68ace5] text-left cursor-pointer transition-colors"
+                >
+                  <div>
+                    <div className="text-sm font-semibold">{preset.title}</div>
+                    <div className="text-xs text-slate-500 dark:text-zinc-400 truncate max-w-[260px]">
+                      {preset.items.join(', ')}
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 tabular-nums shrink-0">
+                    {preset.items.length} item
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="px-5 py-3 bg-slate-50 dark:bg-[#27272c] border-t border-slate-200 dark:border-[#34343a] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setGalleryOpen(false)}
+                className="h-9 px-4 rounded-md border border-slate-300 dark:border-[#4d4d56] bg-white dark:bg-[#1e1e21] text-sm font-semibold cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Winner Celebration Modal */}
       {winnerModal && (
         <div
@@ -1060,13 +1478,13 @@ export default function App() {
           <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#1e1e21] border border-slate-200 dark:border-[#34343a] shadow-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-[#34343a]">
               <h2 id="winnerModalTitle" className="text-lg font-bold">
-                Kita punya pemenang!
+                {labels.winnerTitle}
               </h2>
             </div>
 
             <div className="px-6 py-7 text-center">
               <p className="text-sm font-semibold text-slate-500 dark:text-zinc-400 mb-3">
-                Selamat kepada
+                {labels.congrats}
               </p>
               <div className="inline-flex items-center justify-center gap-3 max-w-full px-5 py-3 rounded-lg bg-slate-100 dark:bg-[#27272c] border border-slate-200 dark:border-[#34343a]">
                 <span

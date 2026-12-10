@@ -266,6 +266,40 @@
       grid-template-columns: 1fr;
     }
 
+    html.is-fullscreen .nav-hide-fs {
+      display: none !important;
+    }
+
+    html.is-fullscreen #openBtn {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    html.is-fullscreen #openBtn .nav-label {
+      display: none !important;
+    }
+
+    html.is-fullscreen #openBtn svg,
+    #fullscreenBtn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    html.is-fullscreen .float-pencil-btn,
+    html.is-fullscreen .control-panel,
+    html.is-fullscreen .panel-reopen-btn {
+      display: none !important;
+    }
+
+    html.is-fullscreen .main-grid {
+      grid-template-columns: 1fr;
+    }
+
+    html.is-fullscreen .wheel-wrapper {
+      width: min(84vh, 90vw, 700px);
+    }
+
     .wheel-stage {
       position: relative;
       display: flex;
@@ -1131,12 +1165,12 @@
       </div>
 
       <nav class="topbar-nav" aria-label="Menu Utama">
-        <button type="button" id="customizeBtn" class="nav-btn">
+        <button type="button" id="customizeBtn" class="nav-btn nav-hide-fs">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20c1.3 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 10.8C22 5.9 17.5 2 12 2zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
           <span class="nav-label" data-i18n="customize">Sesuaikan</span>
         </button>
 
-        <button type="button" id="newBtn" class="nav-btn">
+        <button type="button" id="newBtn" class="nav-btn nav-hide-fs">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>
           <span class="nav-label" data-i18n="newBtn">Baru</span>
         </button>
@@ -1146,33 +1180,33 @@
           <span class="nav-label" data-i18n="open">Buka</span>
         </button>
 
-        <button type="button" id="saveBtn" class="nav-btn">
+        <button type="button" id="saveBtn" class="nav-btn nav-hide-fs">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>
           <span class="nav-label" data-i18n="save">Simpan</span>
         </button>
 
-        <button type="button" id="shareBtn" class="nav-btn">
+        <button type="button" id="shareBtn" class="nav-btn nav-hide-fs">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
           <span class="nav-label" data-i18n="share">Bagikan</span>
         </button>
 
-        <button type="button" id="galleryBtn" class="nav-btn">
+        <button type="button" id="galleryBtn" class="nav-btn nav-hide-fs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <span class="nav-label" data-i18n="gallery">Galeri</span>
         </button>
 
         <button type="button" id="fullscreenBtn" class="nav-btn nav-btn-icon-only" aria-label="Layar penuh">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M15 4h4a1 1 0 0 1 1 1v4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 20H5a1 1 0 0 1-1-1v-4"/>
           </svg>
         </button>
 
-        <button type="button" id="moreMenuBtn" class="nav-btn">
+        <button type="button" id="moreMenuBtn" class="nav-btn nav-hide-fs">
           <span data-i18n="more">Lainnya</span>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
         </button>
 
-        <button type="button" id="langBtn" class="nav-btn">
+        <button type="button" id="langBtn" class="nav-btn nav-hide-fs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="nav-label" id="langText">Bahasa Indonesia</span>
         </button>
@@ -2690,11 +2724,39 @@
       customSoundBtn.addEventListener('click', toggleSound);
       customThemeBtn.addEventListener('click', toggleTheme);
 
+      let isFullscreenMode = false;
+      function applyFullscreenState(active) {
+        isFullscreenMode = Boolean(active);
+        document.documentElement.classList.toggle('is-fullscreen', isFullscreenMode);
+        moreDropdown.classList.remove('open');
+        fullscreenBtn.setAttribute('aria-label', isFullscreenMode ? 'Keluar layar penuh' : 'Layar penuh');
+        fullscreenBtn.innerHTML = isFullscreenMode
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v4a1 1 0 0 1-1 1H4"/><path d="M15 4v4a1 1 0 0 0 1 1h4"/><path d="M20 15h-4a1 1 0 0 0-1 1v4"/><path d="M4 15h4a1 1 0 0 1 1 1v4"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M15 4h4a1 1 0 0 1 1 1v4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
+        requestAnimationFrame(function () {
+          drawWheel();
+        });
+      }
+
+      document.addEventListener('fullscreenchange', function () {
+        applyFullscreenState(Boolean(document.fullscreenElement));
+      });
+
       fullscreenBtn.addEventListener('click', function () {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(function () {});
+        if (!isFullscreenMode) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen()
+              .then(function () { applyFullscreenState(true); })
+              .catch(function () { applyFullscreenState(true); });
+          } else {
+            applyFullscreenState(true);
+          }
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen()
+            .then(function () { applyFullscreenState(false); })
+            .catch(function () { applyFullscreenState(false); });
         } else {
-          document.exitFullscreen().catch(function () {});
+          applyFullscreenState(false);
         }
       });
 
@@ -2737,6 +2799,15 @@
         const isTyping = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || (target && target.isContentEditable);
 
         if (e.key === 'Escape') {
+          const hadOpenOverlay =
+            rigModal.classList.contains('open') ||
+            winnerModal.classList.contains('open') ||
+            customizeModal.classList.contains('open') ||
+            galleryModal.classList.contains('open') ||
+            titleModal.classList.contains('open') ||
+            moreDropdown.classList.contains('open') ||
+            imageDropdown.classList.contains('open') ||
+            wheelDropdown.classList.contains('open');
           if (rigModal.classList.contains('open')) closeRigModal();
           if (winnerModal.classList.contains('open')) closeWinnerModal();
           if (customizeModal.classList.contains('open')) customizeModal.classList.remove('open');
@@ -2745,6 +2816,9 @@
           moreDropdown.classList.remove('open');
           imageDropdown.classList.remove('open');
           wheelDropdown.classList.remove('open');
+          if (!hadOpenOverlay && isFullscreenMode && !document.fullscreenElement) {
+            applyFullscreenState(false);
+          }
           return;
         }
 

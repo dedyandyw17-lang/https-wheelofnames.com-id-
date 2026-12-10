@@ -9,8 +9,6 @@ import {
   FolderOpen,
   Globe,
   Image as ImageIcon,
-  Maximize2,
-  Minimize2,
   Moon,
   Palette,
   Pencil,
@@ -962,6 +960,15 @@ export default function App() {
         Boolean(target?.isContentEditable);
 
       if (e.key === 'Escape') {
+        const hadOpenOverlay =
+          rigModalOpen ||
+          Boolean(winnerModal) ||
+          customizeOpen ||
+          galleryOpen ||
+          titleModalOpen ||
+          moreMenuOpen ||
+          imageMenuOpen ||
+          wheelMenuOpen;
         if (rigModalOpen) setRigModalOpen(false);
         if (winnerModal) handleCloseWinnerModal();
         if (customizeOpen) setCustomizeOpen(false);
@@ -970,6 +977,9 @@ export default function App() {
         setMoreMenuOpen(false);
         setImageMenuOpen(false);
         setWheelMenuOpen(false);
+        if (!hadOpenOverlay && isFullscreen && !document.fullscreenElement) {
+          setIsFullscreen(false);
+        }
         return;
       }
 
@@ -1037,10 +1047,23 @@ export default function App() {
   }, [draftWeights, entryKeys]);
 
   const handleToggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+    setMoreMenuOpen(false);
+    if (!isFullscreen) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement
+          .requestFullscreen()
+          .then(() => setIsFullscreen(true))
+          .catch(() => setIsFullscreen(true));
+      } else {
+        setIsFullscreen(true);
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document
+        .exitFullscreen()
+        .then(() => setIsFullscreen(false))
+        .catch(() => setIsFullscreen(false));
     } else {
-      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
     }
   };
 
@@ -1187,59 +1210,78 @@ export default function App() {
           aria-label="Menu Utama"
           className="flex items-center gap-0.5 sm:gap-1 px-2 sm:px-3 overflow-x-auto"
         >
-          <button
-            type="button"
-            onClick={() => setCustomizeOpen(true)}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <Palette className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{labels.customize}</span>
-          </button>
+          {!isFullscreen && (
+            <>
+              <button
+                type="button"
+                onClick={() => setCustomizeOpen(true)}
+                className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <Palette className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{labels.customize}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleNewWheel}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <FilePlus className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{labels.newBtn}</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleNewWheel}
+                className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <FilePlus className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{labels.newBtn}</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            aria-label={labels.open}
+            className={`inline-flex items-center justify-center gap-2 h-10 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isFullscreen ? 'w-10 px-0' : 'px-2.5 sm:px-3'
+            }`}
           >
-            <FolderOpen className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{labels.open}</span>
+            {isFullscreen ? (
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" fill="currentColor" aria-hidden="true">
+                <path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z" />
+              </svg>
+            ) : (
+              <>
+                <FolderOpen className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{labels.open}</span>
+              </>
+            )}
           </button>
 
-          <button
-            type="button"
-            onClick={handleSaveList}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <Save className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{labels.save}</span>
-          </button>
+          {!isFullscreen && (
+            <>
+              <button
+                type="button"
+                onClick={handleSaveList}
+                className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <Save className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{labels.save}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleShareList}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <Share2 className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{labels.share}</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleShareList}
+                className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{labels.share}</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setGalleryOpen(true)}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <Search className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">{labels.gallery}</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => setGalleryOpen(true)}
+                className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <Search className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{labels.gallery}</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"
@@ -1247,73 +1289,111 @@ export default function App() {
             aria-label={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
             className="inline-flex items-center justify-center w-10 h-10 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] shrink-0 transition-colors cursor-pointer"
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-
-          <div ref={moreMenuRef} className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setMoreMenuOpen((o) => !o)}
-              className="inline-flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-            >
-              <span>{labels.more}</span>
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-            </button>
-
-            {moreMenuOpen && (
-              <div className="fixed right-36 top-14 w-56 rounded-lg bg-white dark:bg-[#252529] border border-slate-200 dark:border-[#38383f] shadow-xl py-1.5 z-40">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSoundEnabled((s) => !s);
-                    setMoreMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238] cursor-pointer"
-                >
-                  {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-                  <span>{soundEnabled ? 'Matikan Suara' : 'Aktifkan Suara'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDarkMode((d) => !d);
-                    setMoreMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238] cursor-pointer"
-                >
-                  {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                  <span>{darkMode ? 'Mode Terang' : 'Mode Gelap'}</span>
-                </button>
-
-                <a
-                  href="/spin-wheel.html"
-                  download="spin-wheel-offline.html"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238]"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Unduh HTML Offline</span>
-                </a>
-              </div>
+            {isFullscreen ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="w-[18px] h-[18px]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 4v4a1 1 0 0 1-1 1H4" />
+                <path d="M15 4v4a1 1 0 0 0 1 1h4" />
+                <path d="M20 15h-4a1 1 0 0 0-1 1v4" />
+                <path d="M4 15h4a1 1 0 0 1 1 1v4" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                className="w-[18px] h-[18px]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+                <path d="M15 4h4a1 1 0 0 1 1 1v4" />
+                <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
+                <path d="M9 20H5a1 1 0 0 1-1-1v-4" />
+              </svg>
             )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setLang((l) => (l === 'id' ? 'en' : 'id'))}
-            className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <Globe className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">{labels.langName}</span>
           </button>
+
+          {!isFullscreen && (
+            <>
+              <div ref={moreMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMoreMenuOpen((o) => !o)}
+                  className="inline-flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                >
+                  <span>{labels.more}</span>
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                </button>
+
+                {moreMenuOpen && (
+                  <div className="fixed right-36 top-14 w-56 rounded-lg bg-white dark:bg-[#252529] border border-slate-200 dark:border-[#38383f] shadow-xl py-1.5 z-40">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSoundEnabled((s) => !s);
+                        setMoreMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238] cursor-pointer"
+                    >
+                      {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                      <span>{soundEnabled ? 'Matikan Suara' : 'Aktifkan Suara'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDarkMode((d) => !d);
+                        setMoreMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238] cursor-pointer"
+                    >
+                      {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                      <span>{darkMode ? 'Mode Terang' : 'Mode Gelap'}</span>
+                    </button>
+
+                    <a
+                      href="/spin-wheel.html"
+                      download="spin-wheel-offline.html"
+                      onClick={() => setMoreMenuOpen(false)}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-[#323238]"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Unduh HTML Offline</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLang((l) => (l === 'id' ? 'en' : 'id'))}
+                className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-md text-slate-700 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[#2d2d30] text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <Globe className="w-4 h-4 shrink-0" />
+                <span className="hidden lg:inline">{labels.langName}</span>
+              </button>
+            </>
+          )}
         </nav>
       </header>
 
       {/* Main Workspace */}
       <main
         className={`flex-1 w-full px-3 py-3 sm:px-4 grid gap-4 items-stretch relative ${
-          panelCollapsed ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_348px]'
+          panelCollapsed || isFullscreen
+            ? 'grid-cols-1'
+            : 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_348px]'
         }`}
       >
         {/* Left/Center: Wheel Area */}
@@ -1321,18 +1401,20 @@ export default function App() {
           aria-label="Area Roda Undian"
           className="relative flex flex-col items-center justify-center lg:min-h-[calc(100vh-84px)] py-2"
         >
-          {/* Floating Top-Left Pencil Button matching screenshot */}
-          <button
-            type="button"
-            aria-label="Edit judul roda"
-            onClick={() => {
-              setTitleDraft(wheelTitle);
-              setTitleModalOpen(true);
-            }}
-            className="absolute top-2 left-1 w-9 h-9 rounded-full bg-slate-200 dark:bg-[#3f455d] hover:bg-slate-300 dark:hover:bg-[#505774] text-slate-700 dark:text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer z-10"
-          >
-            <Pencil className="w-4 h-4" />
-          </button>
+          {/* Floating Top-Left Pencil Button matching screenshot (hidden in fullscreen) */}
+          {!isFullscreen && (
+            <button
+              type="button"
+              aria-label="Edit judul roda"
+              onClick={() => {
+                setTitleDraft(wheelTitle);
+                setTitleModalOpen(true);
+              }}
+              className="absolute top-2 left-1 w-9 h-9 rounded-full bg-slate-200 dark:bg-[#3f455d] hover:bg-slate-300 dark:hover:bg-[#505774] text-slate-700 dark:text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer z-10"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+          )}
 
           {wheelTitle.trim() && (
             <h1 className="mb-3 text-lg sm:text-xl font-bold text-slate-900 dark:text-white text-center px-12">
@@ -1340,7 +1422,13 @@ export default function App() {
             </h1>
           )}
 
-          <div className="relative w-[min(88vw,440px)] lg:w-[min(80vh,100%,640px)] aspect-square flex items-center justify-center select-none">
+          <div
+            className={`relative aspect-square flex items-center justify-center select-none ${
+              isFullscreen
+                ? 'w-[min(88vw,460px)] lg:w-[min(84vh,88vw,700px)]'
+                : 'w-[min(88vw,440px)] lg:w-[min(80vh,100%,640px)]'
+            }`}
+          >
             <canvas
               ref={wheelCanvasRef}
               onClick={handleSpin}
@@ -1389,8 +1477,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Expand button when panel is collapsed */}
-        {panelCollapsed && (
+        {/* Expand button when panel is collapsed (hidden in fullscreen) */}
+        {!isFullscreen && panelCollapsed && (
           <button
             type="button"
             aria-label="Tampilkan panel peserta"
@@ -1401,8 +1489,8 @@ export default function App() {
           </button>
         )}
 
-        {/* Right: Entries & Results Panel matching reference screenshot */}
-        {!panelCollapsed && (
+        {/* Right: Entries & Results Panel matching reference screenshot (hidden in fullscreen) */}
+        {!isFullscreen && !panelCollapsed && (
           <aside
             aria-label="Panel Kontrol Peserta"
             className="relative bg-white dark:bg-[#1e1e21] border border-slate-200 dark:border-[#34343a] rounded-lg shadow-sm flex flex-col h-[480px] lg:h-[calc(100vh-84px)] lg:min-h-[500px] overflow-visible"
